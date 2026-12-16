@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "قضاوت عشق | Judge the Love",
-    short_name: "قضاوت عشق",
+    name: "دراما جاج | Drama Judge",
+    short_name: "دراما جاج",
     description:
       "روایت ناشناس داستان‌های عاشقانه و شکست‌های عشقی و قضاوت جمعی بدون نیاز به ثبت‌نام",
     start_url: "/",
