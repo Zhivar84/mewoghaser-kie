@@ -1,6 +1,16 @@
-# Judge the Love (جاج ده لاو / قضاوت عشق)
+# Judge the Love (قضاوت عشق)
 
-A responsive web application designed to work smoothly on both **desktop** and **mobile** devices.
+یک وب‌اپلیکیشن ریسپانسیو و اپ‌مانند (Mobile-First & Desktop) برای روایت **ناشناس** داستان‌های عاشقانه و شکست‌های عشقی و **قضاوت ناشناس** آن‌ها توسط کاربران دیگر — **بدون نیاز به ثبت‌نام یا ورود**.
+
+## ایده اصلی (Core Concept)
+- **بدون ثبت‌نام و کاملاً ناشناس:** کاربران بدون ساخت اکانت و بدون ذکر نام، داستان خودشان را می‌نویسند.
+- **قضاوت جمعی:** سایر کاربران (باز هم بدون نام و ثبت‌نام) داستان را می‌خوانند و رأی می‌دهند که مقصر کیست:
+  - تقصیر دختره
+  - تقصیر پسره
+  - تقصیر هردوشون
+  - اطلاعات کافی نیست
+  - نظری ندارم / رد کردن
+- **نمایش نتایج زنده:** پس از ثبت رأی، درصد آرای جامعه و نظرات ناشناس نمایش داده می‌شود.
 
 ## Team
 - **@nonnoqteh** — Full-Stack Developer
@@ -13,8 +23,7 @@ A responsive web application designed to work smoothly on both **desktop** and *
    git clone https://github.com/nonnoqteh/judge-the-love.git
    cd judge-the-love
    ```
-2. Check [`TASKS.md`](./TASKS.md) for the initial task division, branching workflow, and milestones.
-3. Agree on the tech stack & core features (e.g., Next.js / React + Node/Python backend, database, auth) and open issues for each milestone.
+2. Check [`TASKS.md`](./TASKS.md) for the task division, feature breakdown, and Git workflow.
 
 ## Workflow
 - Keep `main` clean and deployable.
