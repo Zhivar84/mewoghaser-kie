@@ -184,7 +184,7 @@ main .pixel-heart {
   .choices {
     grid-template-columns: repeat(2, 1fr);
   }
-  .choices button:last-child {
+  .choices:not(.results) button:last-child {
     grid-column: span 2;
   }
 }

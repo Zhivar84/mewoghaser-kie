@@ -1,0 +1,248 @@
+.sprite {
+  width: 54px;
+  height: 48px;
+  flex: none;
+  overflow: visible;
+}
+.sprite[data-mood="BOTH"] {
+  width: 68px;
+}
+.reactions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+  padding-bottom: 18px;
+  border-bottom: 1px dashed var(--border-warm);
+  font-size: 14px;
+  font-weight: 600;
+}
+.reactions button {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  min-height: 60px;
+  border-radius: 16px;
+  padding: 3px 12px 3px 18px;
+  background: var(--wash);
+  border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent);
+  color: var(--ink);
+}
+.reactions button:first-of-type {
+  --ink: #18654b;
+  --wash: #e1f6e8;
+}
+.reactions button:last-of-type {
+  --ink: #a73050;
+  --wash: #ffe4e5;
+}
+:global(.dark) .reactions button:first-of-type {
+  --ink: #92eac0;
+  --wash: #203e38;
+}
+:global(.dark) .reactions button:last-of-type {
+  --ink: #ffb5c5;
+  --wash: #512639;
+}
+.reactions button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  border-color: var(--ink);
+}
+.reactions button[aria-pressed="true"] {
+  box-shadow:
+    0 3px var(--ink),
+    inset 0 0 0 1px var(--ink);
+}
+.reactions span {
+  margin-left: 6px;
+}
+:global(.choices:not(.results)) button:has(.sprite) {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 92px;
+  padding: 7px 3px;
+}
+:global(.results) .sprite {
+  width: 40px;
+  height: 39px;
+}
+:global(.results) .sprite[data-mood="BOTH"] {
+  width: 48px;
+}
+@media (max-width: 600px) {
+  .reactions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    font-size: 13px;
+  }
+  .reactions span {
+    grid-column: span 2;
+  }
+  .reactions button {
+    padding: 3px;
+    gap: 3px;
+  }
+  :global(.results) button:has(.sprite) {
+    padding: 0 5px;
+    gap: 5px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 720px) {
+  :global(.choices:not(.results)) button:last-child:has(.sprite) {
+    min-height: 55px;
+    flex-direction: row;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .avatar,
+  .head {
+    animation: bob 4.1s steps(1) infinite;
+  }
+  .eyes {
+    transform-origin: 12px 13px;
+    animation: blink 4.7s steps(1) infinite;
+  }
+  .tail {
+    transform-origin: 19px 26px;
+    animation: wave 2.4s steps(3) infinite alternate;
+  }
+  .sprite[data-mood="NO_OPINION"] .sign {
+    animation: drift 2.4s steps(5) infinite;
+  }
+  .sprite[data-mood="NOT_ENOUGH_INFO"] .sign {
+    animation: bob 2s steps(1) infinite;
+  }
+  .sprite[data-mood="agree"] .sign {
+    animation: nod 3.5s steps(2) infinite;
+  }
+  .sprite[data-mood="disagree"] .sign {
+    animation: nod 4.4s steps(2) infinite reverse;
+  }
+  .sprite[data-mood="disagree"] .head {
+    animation: shake 4.4s steps(1) infinite;
+  }
+  button:nth-child(even) .sprite * {
+    animation-delay: -1.35s;
+  }
+  button:nth-child(3n) .sprite * {
+    animation-delay: -2.7s;
+  }
+  .sprite[data-mood="BOTH"] > g:nth-child(2) * {
+    animation-delay: -0.65s;
+  }
+  :global(article:nth-child(even)) .avatar,
+  :global(article:nth-child(even)) .eyes {
+    animation-delay: -2s;
+  }
+  button:is(:hover, :focus-visible) .sprite {
+    animation: hop 0.55s steps(4);
+  }
+  button[aria-pressed="true"] .sprite {
+    animation: cheer 0.66s steps(4);
+  }
+  button[aria-pressed="true"] .sprite[data-mood="disagree"] {
+    animation: refuse 0.52s steps(2);
+  }
+}
+@keyframes blink {
+  0%,
+  44%,
+  49%,
+  100% {
+    transform: none;
+  }
+  40%,
+  46% {
+    transform: scaleY(0.28);
+  }
+}
+@keyframes bob {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  34%,
+  82% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes wave {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+@keyframes nod {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  70%,
+  90% {
+    transform: translateY(-3px);
+  }
+  80% {
+    transform: translateY(1px);
+  }
+}
+@keyframes shake {
+  0%,
+  65%,
+  78%,
+  100% {
+    transform: none;
+  }
+  68%,
+  74% {
+    transform: translateX(-1px);
+  }
+  71%,
+  77% {
+    transform: translateX(1px);
+  }
+}
+@keyframes drift {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  30%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes cheer {
+  25% {
+    transform: translateY(-6px);
+  }
+  50% {
+    transform: none;
+  }
+  75% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes refuse {
+  25%,
+  75% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}

@@ -1,3 +1,4 @@
+import styles from "./Cats.module.css";
 const coats = [
   ["#ffdeb4", "#ffab60", "#bc623c"],
   ["#e6dcfc", "#b4a1d5", "#74619a"],
@@ -27,7 +28,7 @@ export function PixelCat({
       fill="#462638"
     >
       <rect width="24" height="24" rx="8" fill={bg} />
-      <g shapeRendering="crispEdges">
+      <g className={styles.avatar} shapeRendering="crispEdges">
         <path d="M3 4h3v1h2v2h8V5h2V4h3v7h1v6h-2v2h-3v1H7v-1H4v-2H2v-6h1z" />
         <path
           fill={fur}
@@ -43,6 +44,7 @@ export function PixelCat({
         />
         <path fill="#fff5df" d="M8 16h2v-2h4v2h2v2H8z" />
         <path
+          className={styles.eyes}
           d={
             happy
               ? "M6 13h1v-1h2v1h1v1H9v-1H7v1H6zm8 0h1v-1h2v1h1v1h-1v-1h-2v1h-1z"

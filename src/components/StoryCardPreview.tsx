@@ -1,5 +1,6 @@
 "use client";
 
+import {CatReaction, VoteCat} from "./CatReaction";
 import { useState, useEffect } from "react";
 import { Bookmark, Share2, ArrowLeft, PawPrint } from "lucide-react";
 
@@ -160,6 +161,7 @@ export function StoryCardPreview({
         )}
       </Heading>
       <p className="text-[15px] leading-8">{body}</p>
+      <CatReaction id={id} />
       <div className="poll-title">
         <PawPrint size={17} />
         <strong>
@@ -189,6 +191,7 @@ export function StoryCardPreview({
               {selected && (
                 <span className="meter" style={{ width: percent + "%" }} />
               )}
+              <VoteCat mood={choice}/>
               {label}
               {selected && votes[choice] === best && (
                 <svg
