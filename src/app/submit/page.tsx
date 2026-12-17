@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, PenLine, ShieldCheck } from "lucide-react";
+import { ArrowRight, PenLine } from "lucide-react";
+import { StoryForm } from "./StoryForm";
 
 export default function SubmitPage() {
   return (
@@ -29,14 +30,7 @@ export default function SubmitPage() {
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-dashed border-[var(--border-warm)] bg-[var(--bg-soft)] p-5 text-center text-xs leading-6 text-[var(--text-muted)]">
-          <ShieldCheck className="mx-auto mb-2 h-6 w-6 text-[var(--accent-primary)]" />
-          فرم ارسال داستان ناشناس و اتصال به{" "}
-          <code className="rounded bg-[var(--bg-card)] px-1.5 py-0.5 text-[11px]">
-            POST /api/stories
-          </code>{" "}
-          در تسک بعدی اینجا قرار می‌گیرد.
-        </div>
+        <StoryForm />
       </div>
     </div>
   );

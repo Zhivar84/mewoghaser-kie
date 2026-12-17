@@ -1,0 +1,147 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { CheckCircle, Send, ShieldCheck } from "lucide-react";
+import { submitStory } from "./submitStory";
+
+const categories = ["رابطه فعلی", "شکست عشقی", "کراش", "دوراهی رابطه"];
+const field =
+  "mt-2 w-full rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-page)] px-4 py-3 text-base font-normal outline-none focus:ring-2 focus:ring-[var(--accent-primary)]";
+const muted = "text-xs font-normal text-[var(--text-muted)]";
+
+export function StoryForm() {
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [status, setStatus] = useState<"editing" | "sending" | "sent">(
+    "editing",
+  );
+  const [error, setError] = useState("");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status !== "editing") return;
+    if (!title.trim() || !body.trim()) {
+      setError("عنوان و متن داستان رو بنویس.");
+      return;
+    }
+    const data = new FormData(event.currentTarget);
+    const tags = String(data.get("tags") ?? "")
+      .split(/[,،]/)
+      .map((tag) => tag.trim())
+      .filter(Boolean);
+    setError("");
+    setStatus("sending");
+    try {
+      const problem = await submitStory({
+        title: title.trim(),
+        body: body.trim(),
+        category: String(data.get("category")),
+        tags: Array.from(new Set(tags)),
+      });
+      if (!problem) {
+        setStatus("sent");
+        return;
+      }
+      setError(problem);
+    } catch {
+      setError("پاسخی از سرور نگرفتیم. نمی‌دونیم داستان ثبت شده یا نه.");
+    }
+    setStatus("editing");
+  }
+
+  if (status === "sent") {
+    return (
+      <div
+        role="status"
+        className="rounded-2xl bg-[var(--bg-soft)] p-6 text-center"
+      >
+        <CheckCircle className="mx-auto mb-3 text-[var(--accent-primary)]" />
+        <p className="mb-4 font-bold">داستانت ارسال شد.</p>
+        <Link href="/" className="text-sm underline">
+          برگشت به داستان‌ها
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} aria-busy={status === "sending"}>
+      <fieldset
+        disabled={status === "sending"}
+        className="min-w-0 space-y-5 text-sm font-bold"
+      >
+        <p className="flex items-start gap-2 rounded-2xl bg-[var(--bg-soft)] p-3 text-xs font-normal leading-6">
+          <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[var(--accent-primary)]" />
+          برای حفظ حریم خصوصی، اسم واقعی، شماره و نشونی کسی رو ننویس.
+        </p>
+        <label className="block">
+          عنوان داستان
+          <span aria-hidden className={muted + " float-left"}>
+            {title.length.toLocaleString("fa-IR")} از ۱۰۰
+          </span>
+          <input
+            required
+            maxLength={100}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className={field}
+            placeholder="مثلاً چرا دیگه جوابم رو نمی‌ده؟"
+          />
+        </label>
+        <fieldset className="flex min-w-0 flex-wrap gap-2">
+          <legend className="mb-2">موضوع داستان</legend>
+          {categories.map((category) => (
+            <label key={category} className="cursor-pointer">
+              <input
+                required
+                type="radio"
+                name="category"
+                value={category}
+                className="peer sr-only"
+              />
+              <span className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-warm)] px-3 text-xs font-medium peer-checked:border-transparent peer-checked:bg-[#ba3350] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent-secondary)]">
+                {category}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <label className="block">
+          چی شد؟
+          <span aria-hidden className={muted + " float-left"}>
+            {body.length.toLocaleString("fa-IR")} از ۵٬۰۰۰
+          </span>
+          <textarea
+            required
+            maxLength={5000}
+            rows={6}
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            className={field + " resize-y leading-8"}
+            placeholder="از جایی شروع کن که ماجرا عوض شد…"
+          />
+        </label>
+        <label className="block">
+          برچسب‌ها <span className={muted}>(اختیاری، با ویرگول جدا کن)</span>
+          <input
+            name="tags"
+            className={field}
+            placeholder="اعتماد، فاصله، دلخوری"
+          />
+        </label>
+        {error && (
+          <p role="alert" className="font-normal leading-6">
+            {error}
+          </p>
+        )}
+        <button
+          type="submit"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#ba3350] text-white hover:bg-[#a32944] disabled:opacity-60"
+        >
+          <Send className="size-4 -scale-x-100" />
+          {status === "sending" ? "در حال ارسال…" : "ارسال ناشناس داستان"}
+        </button>
+      </fieldset>
+    </form>
+  );
+}
