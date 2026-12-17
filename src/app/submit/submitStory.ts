@@ -1,4 +1,5 @@
 type StoryInput = {
+  nickname?: string;
   title: string;
   body: string;
   category: string;

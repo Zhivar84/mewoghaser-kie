@@ -1,4 +1,5 @@
 "use client";
+import { Nickname, readNickname } from "@/components/Nickname";
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, X } from "@/components/CatIcons";
 import { PixelCat } from "./PixelCat";
@@ -6,7 +7,7 @@ import { PixelCat } from "./PixelCat";
 import { VoteCat } from "./CatReaction";
 import { celebrateVote } from "./Companion";
 type Rating = 1 | -1;
-type Note = { text: string; parent: number | null };
+type Note = { nickname?: string; text: string; parent: number | null };
 export function Discussion({
   id,
   comments,
@@ -80,7 +81,12 @@ export function Discussion({
         <PixelCat seed={id + i} size={32} />
         <div className="min-w-0 grow">
           <span className="text-xs font-bold">
-            {i < comments.length ? "گربهٔ ناشناس" : "شما"}
+            <bdi className="[overflow-wrap:anywhere]">
+              {note.nickname || "گربهٔ ناشناس"}
+            </bdi>
+            {i >= comments.length && (
+              <span className="mr-2 font-normal">(شما)</span>
+            )}
           </span>
           <p className="whitespace-pre-wrap text-sm leading-7 [overflow-wrap:anywhere]">
             {note.text}
@@ -148,7 +154,11 @@ export function Discussion({
           onSubmit={(e) => {
             e.preventDefault();
             if (!draft.trim()) return;
-            const updated = [...notes, { text: draft.trim(), parent: reply }];
+            const nickname = readNickname(new FormData(e.currentTarget));
+            const updated = [
+              ...notes,
+              { nickname, text: draft.trim(), parent: reply },
+            ];
             setNotes(updated);
             setDraft("");
             setReply(null);
@@ -171,6 +181,7 @@ export function Discussion({
               </button>
             </div>
           )}
+          <Nickname />
           <textarea
             ref={input}
             value={draft}

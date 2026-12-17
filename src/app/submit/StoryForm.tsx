@@ -1,4 +1,5 @@
 "use client";
+import { Nickname, readNickname } from "@/components/Nickname";
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
@@ -35,6 +36,7 @@ export function StoryForm() {
     setStatus("sending");
     try {
       const problem = await submitStory({
+        nickname: readNickname(data),
         title: title.trim(),
         body: body.trim(),
         category: String(data.get("category")),
@@ -59,6 +61,7 @@ export function StoryForm() {
       >
         <CheckCircle className="mx-auto mb-3" size={44} />
         <p className="mb-4 font-bold">داستانت ارسال شد.</p>
+
         <Link href="/" className="text-sm underline">
           برگشت به داستان‌ها
         </Link>
@@ -74,8 +77,10 @@ export function StoryForm() {
       >
         <p className="flex items-start gap-2 rounded-2xl bg-[var(--bg-soft)] p-3 text-xs font-normal leading-6">
           <ShieldCheck size={26} />
-          برای حفظ حریم خصوصی، اسم واقعی، شماره و نشونی کسی رو ننویس.
+          توی داستانت شماره، نشونی یا مشخصات شخصی کسی رو ننویس.
         </p>
+
+        <Nickname />
         <label className="block">
           عنوان داستان
           <span aria-hidden className={muted + " float-left"}>

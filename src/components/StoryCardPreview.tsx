@@ -27,6 +27,7 @@ const VERDICT_OPTIONS: VerdictOption[] = [
 ];
 
 export interface StoryPreviewItem {
+  nickname?: string;
   id: string;
   tag: string;
   timeAgo: string;
@@ -133,7 +134,9 @@ export function StoryCardPreview({
       <div className="cat-meta">
         <PixelCat seed={id} happy={!!selected} />
         <div className="grow">
-          <b>گربهٔ ناشناس</b>
+          <b className="[overflow-wrap:anywhere]">
+            <bdi>{story.nickname?.trim() || "گربهٔ ناشناس"}</bdi>
+          </b>
           <div className="mt-1 text-xs text-[var(--text-muted)]">
             {timeAgo} · {tag}
           </div>
