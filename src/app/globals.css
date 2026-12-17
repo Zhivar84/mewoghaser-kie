@@ -447,3 +447,15 @@ select {
     display: none;
   }
 }
+
+[aria-pressed="true"] [data-cat-icon="cat-bookmark"] {
+  --bookmark-color: #fa7080;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button):is(:hover, :focus-visible) [data-cat-icon] {
+    animation: kitten-hop 340ms steps(3);
+  }
+  @keyframes kitten-hop {
+    50% { transform: translateY(-3px); }
+  }
+}

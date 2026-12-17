@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { CheckCircle, Send, ShieldCheck } from "lucide-react";
+import { CheckCircle, Send, ShieldCheck } from "@/components/CatIcons";
 import { submitStory } from "./submitStory";
 
 const categories = ["رابطه فعلی", "شکست عشقی", "کراش", "دوراهی رابطه"];
@@ -57,7 +57,7 @@ export function StoryForm() {
         role="status"
         className="rounded-2xl bg-[var(--bg-soft)] p-6 text-center"
       >
-        <CheckCircle className="mx-auto mb-3 text-[var(--accent-primary)]" />
+        <CheckCircle className="mx-auto mb-3" size={44} />
         <p className="mb-4 font-bold">داستانت ارسال شد.</p>
         <Link href="/" className="text-sm underline">
           برگشت به داستان‌ها
@@ -73,7 +73,7 @@ export function StoryForm() {
         className="min-w-0 space-y-5 text-sm font-bold"
       >
         <p className="flex items-start gap-2 rounded-2xl bg-[var(--bg-soft)] p-3 text-xs font-normal leading-6">
-          <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[var(--accent-primary)]" />
+          <ShieldCheck size={26} />
           برای حفظ حریم خصوصی، اسم واقعی، شماره و نشونی کسی رو ننویس.
         </p>
         <label className="block">
@@ -140,7 +140,7 @@ export function StoryForm() {
           disabled={!!process.env.NEXT_PUBLIC_BASE_PATH}
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#ba3350] text-white hover:bg-[#a32944] disabled:opacity-60"
         >
-          <Send className="size-4 -scale-x-100" />
+          <Send size={26} />
           {process.env.NEXT_PUBLIC_BASE_PATH
             ? "نسخهٔ نمایشی · ارسال داستان غیرفعال است"
             : status === "sending"

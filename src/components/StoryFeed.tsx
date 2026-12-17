@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Bookmark, PawPrint } from "lucide-react";
+import { Bookmark, PawPrint } from "@/components/CatIcons";
 import { StoryCardPreview, type StoryPreviewItem } from "./StoryCardPreview";
 import { SAMPLE_STORIES } from "./sampleStories";
 
@@ -52,7 +52,7 @@ export function StoryFeed({
       {!detail && (
         <div className="filters">
           <label>
-            <PawPrint size={17} />
+            <PawPrint size={21} />
             <select
               aria-label="موضوع داستان"
               value={filter}
@@ -70,7 +70,7 @@ export function StoryFeed({
             aria-pressed={onlySaved}
             onClick={() => setOnlySaved(!onlySaved)}
           >
-            <Bookmark size={16} />
+            <Bookmark size={26} />
             ذخیره‌ها ({saved.length.toLocaleString("fa-IR")})
           </button>
         </div>

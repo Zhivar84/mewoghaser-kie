@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, PenLine } from "lucide-react";
+import { ArrowRight, PenLine } from "@/components/CatIcons";
 import { StoryForm } from "./StoryForm";
 
 export default function SubmitPage() {
@@ -9,7 +9,7 @@ export default function SubmitPage() {
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[var(--bg-soft)] text-[var(--accent-primary)]">
-              <PenLine className="h-4 w-4" />
+              <PenLine size={26} />
             </span>
             <div>
               <h1 className="text-base font-bold sm:text-lg">
@@ -26,7 +26,7 @@ export default function SubmitPage() {
             className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-main)]"
           >
             بازگشت
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight size={26} />
           </Link>
         </div>
 

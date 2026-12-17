@@ -3,7 +3,7 @@
 import { PixelCat } from "./PixelCat";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, Home, Moon, PenLine, Sun } from "lucide-react";
+import { Flame, Home, Moon, PenLine, Sun } from "@/components/CatIcons";
 import type { ReactNode } from "react";
 import { useTheme } from "./ThemeProvider";
 
@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href={href}
                 aria-current={pathname === href ? "page" : undefined}
               >
-                <Icon size={18} />
+                <Icon size={32} />
                 {label}
               </Link>
             ))}
@@ -41,7 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="grid size-11 place-items-center rounded-full border border-[var(--border-warm)]"
             aria-label={theme === "light" ? "حالت تاریک" : "حالت روشن"}
           >
-            {theme === "light" ? <Moon size={20} /> : <Sun size={20} />}
+            {theme === "light" ? <Moon size={28} /> : <Sun size={28} />}
           </button>
         </div>
       </header>

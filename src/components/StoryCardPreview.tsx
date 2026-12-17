@@ -1,8 +1,14 @@
 "use client";
 
-import {CatReaction, VoteCat} from "./CatReaction";
+import { CatReaction, VoteCat } from "./CatReaction";
 import { useState, useEffect } from "react";
-import { Bookmark, Share2, ArrowLeft, PawPrint } from "lucide-react";
+import {
+  Crown,
+  Bookmark,
+  Share2,
+  ArrowLeft,
+  PawPrint,
+} from "@/components/CatIcons";
 
 type VerdictKey = "GIRL" | "BOY" | "BOTH" | "NOT_ENOUGH_INFO" | "NO_OPINION";
 
@@ -132,10 +138,10 @@ export function StoryCardPreview({
           </div>
         </div>
         <button onClick={toggle} aria-pressed={saved} aria-label="ذخیره داستان">
-          <Bookmark size={20} fill={saved ? "currentColor" : "none"} />
+          <Bookmark size={26} />
         </button>
         <button onClick={share} aria-label="اشتراک‌گذاری">
-          <Share2 size={19} />
+          <Share2 size={26} />
         </button>
       </div>
       <p role="status" className="text-sm">
@@ -163,7 +169,7 @@ export function StoryCardPreview({
       <p className="text-[15px] leading-8">{body}</p>
       <CatReaction id={id} />
       <div className="poll-title">
-        <PawPrint size={17} />
+        <PawPrint size={21} />
         <strong>
           {selected ? "بقیه چی گفتن؟" : "حالا تو بگو، تقصیر کیه؟"}
         </strong>
@@ -191,25 +197,10 @@ export function StoryCardPreview({
               {selected && (
                 <span className="meter" style={{ width: percent + "%" }} />
               )}
-              <VoteCat mood={choice}/>
+              <VoteCat mood={choice} />
               {label}
               {selected && votes[choice] === best && (
-                <svg
-                  role="img"
-                  aria-label="بیشترین رأی"
-                  width="21"
-                  viewBox="0 0 14 11"
-                  shapeRendering="crispEdges"
-                >
-                  <path
-                    fill="#985018"
-                    d="M0 1h2v2h2v1h1V2h1V0h2v2h1v2h1V3h2V1h2v5h-1v5H1V6H0z"
-                  />
-                  <path
-                    fill="#ffd34c"
-                    d="M1 3h1v1h1v1h2V4h1V3h2v1h1v1h2V4h1V3h1v2h-1v2H2V5H1zm1 5h10v2H2z"
-                  />
-                </svg>
+                <Crown size={24} label="بیشترین رأی" />
               )}
               {selected && <b>{fa(percent)}٪</b>}
             </button>
@@ -228,7 +219,7 @@ export function StoryCardPreview({
         {next &&
           (detail ? (
             <Link href={"/stories/" + next}>
-              داستان بعدی <ArrowLeft size={16} />
+              داستان بعدی <ArrowLeft size={26} />
             </Link>
           ) : (
             <button
@@ -239,7 +230,7 @@ export function StoryCardPreview({
                 target?.scrollIntoView({ block: "start" });
               }}
             >
-              داستان بعدی <ArrowLeft size={16} />
+              داستان بعدی <ArrowLeft size={26} />
             </button>
           ))}
         {report && (

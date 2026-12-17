@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle, X } from "lucide-react";
+import { MessageCircle, X } from "@/components/CatIcons";
 import { PixelCat } from "./PixelCat";
 
 type Note = { text: string; parent: number | null };
@@ -69,7 +69,7 @@ export function Discussion({
         aria-controls={key}
         onClick={() => setOpen(!open)}
       >
-        <MessageCircle size={18} />
+        <MessageCircle size={26} />
         {all.length.toLocaleString("fa-IR")} نظر
       </button>
       <section hidden={!open} id={key} className="notes">
@@ -97,7 +97,7 @@ export function Discussion({
                 aria-label="لغو پاسخ"
                 onClick={() => setReply(null)}
               >
-                <X size={18} />
+                <X size={22} />
               </button>
             </div>
           )}

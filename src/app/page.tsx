@@ -1,6 +1,6 @@
 import { StoryFeed } from "@/components/StoryFeed";
 import Link from "next/link";
-import { PenLine } from "lucide-react";
+import { PenLine } from "@/components/CatIcons";
 
 export default function HomePage() {
   return (
@@ -11,7 +11,7 @@ export default function HomePage() {
         </h1>
         <p>بی‌اسم بنویس و ببین بقیه چی فکر می‌کنن.</p>
         <Link href="/submit">
-          <PenLine size={17} />
+          <PenLine size={26} />
           نوشتن داستان
         </Link>
       </section>

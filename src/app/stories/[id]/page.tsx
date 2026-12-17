@@ -1,3 +1,4 @@
+import { ArrowRight } from "@/components/CatIcons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StoryFeed } from "@/components/StoryFeed";
@@ -14,8 +15,8 @@ export default async function StoryPage({
   if (!SAMPLE_STORIES.some((s) => s.id === id)) notFound();
   return (
     <>
-      <Link className="inline-block mb-4 text-sm" href="/">
-        → همه داستان‌ها
+      <Link className="inline-flex items-center gap-2 mb-4 text-sm" href="/">
+        <ArrowRight /> همه داستان‌ها
       </Link>
       <StoryFeed key={id} detail={id} />
     </>
