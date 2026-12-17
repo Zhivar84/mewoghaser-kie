@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { MessageCircle, Sparkles } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Bookmark, Share2, ArrowLeft, PawPrint } from "lucide-react";
 
 type VerdictKey = "GIRL" | "BOY" | "BOTH" | "NOT_ENOUGH_INFO" | "NO_OPINION";
 
@@ -25,86 +25,225 @@ export interface StoryPreviewItem {
   title: string;
   body: string;
   initialVotes: Record<VerdictKey, number>;
-  commentsCount: number;
+  comments: string[];
 }
 
-export function StoryCardPreview({ story }: { story: StoryPreviewItem }) {
+import Link from "next/link";
+import { PixelCat } from "./PixelCat";
+import { Discussion } from "./Discussion";
+
+const fa = (n: number) => n.toLocaleString("fa-IR");
+type Props = {
+  story: StoryPreviewItem;
+  saved: boolean;
+  toggle: () => void;
+  next: string | null;
+  detail: boolean;
+};
+export function StoryCardPreview({
+  story,
+  saved,
+  toggle,
+  next,
+  detail,
+}: Props) {
+  const { id, title, body, tag, timeAgo, initialVotes, comments } = story;
+  const key = "tobego:vote:" + id;
   const [selected, setSelected] = useState<VerdictKey | null>(null);
-  const [votes, setVotes] = useState<Record<VerdictKey, number>>(
-    story.initialVotes,
-  );
-
-  const totalVotes = Object.values(votes).reduce((sum, n) => sum + n, 0);
-
-  const handleVote = (key: VerdictKey) => {
-    if (selected === key) return;
-    setVotes((prev) => {
-      const next = { ...prev };
-      if (selected) {
-        next[selected] = Math.max(0, next[selected] - 1);
+  const [pulse, setPulse] = useState(0);
+  const [notice, setNotice] = useState("");
+  const [fallback, setFallback] = useState("");
+  const [report, setReport] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    try {
+      const vote = localStorage.getItem(key);
+      setSelected(VERDICT_OPTIONS.find((v) => v.key === vote)?.key ?? null);
+      setHidden(sessionStorage.getItem("hidden:" + id) === "yes");
+    } catch {
+      setNotice("ذخیره‌سازی در مرورگر در دسترس نیست.");
+    }
+  }, [key, id]);
+  const votes = { ...initialVotes };
+  if (selected) votes[selected]++;
+  const total = Object.values(votes).reduce((a, b) => a + b, 0);
+  const best = Math.max(...Object.values(votes));
+  const url = "/stories/" + id;
+  async function share() {
+    const link = new URL(url, window.location.origin).href;
+    setNotice("");
+    setFallback("");
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, url: link });
+        return;
+      } catch (e) {
+        if (e instanceof Error && e.name === "AbortError") return;
       }
-      next[key] += 1;
-      return next;
-    });
-    setSelected(key);
-  };
-
-  return (
-    <article className="story rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-4 sm:p-5">
-      <div className="mb-3 flex items-center justify-between text-xs text-[var(--text-muted)]">
-        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-soft)] px-2.5 py-1 font-medium text-[var(--accent-primary)]">
-          <Sparkles className="h-3 w-3" />
-          {story.tag}
-        </span>
-        <span>ناشناس • {story.timeAgo}</span>
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      setNotice("لینک داستان کپی شد.");
+    } catch {
+      setFallback(link);
+    }
+  }
+  function hide(value: boolean) {
+    setHidden(value);
+    setReport(false);
+    try {
+      sessionStorage.setItem("hidden:" + id, value ? "yes" : "no");
+    } catch {
+      setNotice("تغییر فقط در این صفحه اعمال شد.");
+    }
+  }
+  const Heading = detail ? "h1" : "h2";
+  if (hidden)
+    return (
+      <div
+        id={id}
+        tabIndex={-1}
+        className="flex items-center justify-between text-sm py-4"
+      >
+        داستان پنهان شد.
+        <button className="underline" onClick={() => hide(false)}>
+          برگردوندن
+        </button>
       </div>
-
-      <h2 className="mb-2 text-base font-bold leading-snug sm:text-lg">
-        {story.title}
-      </h2>
-      <p className="mb-4 text-[15px] leading-8">{story.body}</p>
-
-      {/* 5-Option Judging Buttons */}
-      <p className="mb-3 text-sm font-bold" aria-live="polite">
-        {selected ? "بقیه چی گفتن؟" : "حالا تو بگو، تقصیر کیه؟"}
+    );
+  return (
+    <article
+      className="story rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)]"
+      tabIndex={-1}
+      id={id}
+    >
+      <div className="cat-meta">
+        <PixelCat seed={id} happy={!!selected} />
+        <div className="grow">
+          <b>گربهٔ ناشناس</b>
+          <div className="mt-1 text-xs text-[var(--text-muted)]">
+            {timeAgo} · {tag}
+          </div>
+        </div>
+        <button onClick={toggle} aria-pressed={saved} aria-label="ذخیره داستان">
+          <Bookmark size={20} fill={saved ? "currentColor" : "none"} />
+        </button>
+        <button onClick={share} aria-label="اشتراک‌گذاری">
+          <Share2 size={19} />
+        </button>
+      </div>
+      <p role="status" className="text-sm">
+        {notice}
       </p>
-      <div className="choices">
-        {VERDICT_OPTIONS.map((option) => {
-          const isSelected = selected === option.key;
-          const count = votes[option.key];
-          const percent =
-            totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
-
+      {fallback && (
+        <input
+          aria-label="لینک داستان برای کپی"
+          className="w-full border p-2"
+          dir="ltr"
+          readOnly
+          value={fallback}
+          onFocus={(e) => e.target.select()}
+        />
+      )}
+      <Heading className="mt-4 mb-2 font-bold leading-8 sm:text-lg">
+        {detail ? (
+          title
+        ) : (
+          <Link className="hover:underline" href={url}>
+            {title}
+          </Link>
+        )}
+      </Heading>
+      <p className="text-[15px] leading-8">{body}</p>
+      <div className="poll-title">
+        <PawPrint size={17} />
+        <strong>
+          {selected ? "بقیه چی گفتن؟" : "حالا تو بگو، تقصیر کیه؟"}
+        </strong>
+        {pulse > 0 && <span key={pulse} className="pixel-heart pop" />}
+        <small aria-live="polite">{fa(total)} رأی</small>
+      </div>
+      <div className={"choices" + (selected ? " results" : "")}>
+        {VERDICT_OPTIONS.map(({ key: choice, label }) => {
+          const percent = Math.round((votes[choice] * 100) / total);
           return (
             <button
-              aria-pressed={isSelected}
-              key={option.key}
-              type="button"
-              onClick={() => handleVote(option.key)}
-              className={`relative overflow-hidden rounded-xl border px-1 py-2 text-xs font-medium transition-transform active:scale-[0.97] ${
-                isSelected
-                  ? "border-[var(--accent-primary)] bg-[var(--bg-soft)] font-bold text-[var(--accent-primary)]"
-                  : "border-[var(--border-warm)] bg-[var(--bg-page)] text-[var(--text-main)] hover:border-[var(--accent-primary)]/50"
-              }`}
+              key={choice}
+              aria-pressed={selected === choice}
+              onClick={() => {
+                if (selected === choice) return;
+                setPulse((p) => p + 1);
+                setSelected(choice);
+                try {
+                  localStorage.setItem(key, choice);
+                } catch {
+                  setNotice("رأی فقط در این صفحه می‌مونه.");
+                }
+              }}
             >
-              <span>{option.label}</span>
-              {selected !== null && (
-                <span className="mr-1.5 text-[11px] opacity-80">
-                  {percent.toLocaleString("fa-IR")}٪
-                </span>
+              {selected && (
+                <span className="meter" style={{ width: percent + "%" }} />
               )}
+              {label}
+              {selected && votes[choice] === best && (
+                <svg
+                  role="img"
+                  aria-label="بیشترین رأی"
+                  width="21"
+                  viewBox="0 0 14 11"
+                  shapeRendering="crispEdges"
+                >
+                  <path
+                    fill="#985018"
+                    d="M0 1h2v2h2v1h1V2h1V0h2v2h1v2h1V3h2V1h2v5h-1v5H1V6H0z"
+                  />
+                  <path
+                    fill="#ffd34c"
+                    d="M1 3h1v1h1v1h2V4h1V3h2v1h1v1h2V4h1V3h1v2h-1v2H2V5H1zm1 5h10v2H2z"
+                  />
+                </svg>
+              )}
+              {selected && <b>{fa(percent)}٪</b>}
             </button>
           );
         })}
       </div>
-
-      <div className="mt-4 flex items-center justify-between border-t border-[var(--border-warm)] pt-3 text-xs text-[var(--text-muted)]">
-        <span>{totalVotes.toLocaleString("fa-IR")} رأی ثبت‌شده</span>
-        <span className="inline-flex items-center gap-1">
-          <MessageCircle className="h-3.5 w-3.5" />
-          {story.commentsCount.toLocaleString("fa-IR")} نظر ناشناس
-        </span>
-      </div>
+      <footer className="actions">
+        <Discussion id={id} comments={comments} />
+        <button
+          className="report"
+          aria-expanded={report}
+          onClick={() => setReport(!report)}
+        >
+          گزارش
+        </button>
+        {next &&
+          (detail ? (
+            <Link href={"/stories/" + next}>
+              داستان بعدی <ArrowLeft size={16} />
+            </Link>
+          ) : (
+            <button
+              className="next"
+              onClick={() => {
+                const target = document.getElementById(next);
+                target?.focus({ preventScroll: true });
+                target?.scrollIntoView({ block: "start" });
+              }}
+            >
+              داستان بعدی <ArrowLeft size={16} />
+            </button>
+          ))}
+        {report && (
+          <div className="w-full py-3 leading-7">
+            ارسال گزارش هنوز فعال نیست. می‌تونی داستان رو فقط توی این تب پنهان
+            کنی.{" "}
+            <button className="underline" onClick={() => hide(true)}>
+              پنهان کردن
+            </button>
+          </div>
+        )}
+      </footer>
     </article>
   );
 }

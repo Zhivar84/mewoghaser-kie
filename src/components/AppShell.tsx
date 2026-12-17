@@ -1,5 +1,6 @@
 "use client";
 
+import { PixelCat } from "./PixelCat";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Flame, Home, Moon, PenLine, Sun } from "lucide-react";
@@ -20,7 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="topbar">
         <div className="mx-auto flex max-w-[896px] items-center justify-between px-4 py-3">
           <Link href="/" className="flex items-center gap-2 text-2xl font-bold">
-            <span className="pixel-heart" />
+            <PixelCat happy size={40} />
             تو بگو
           </Link>
           <nav className="navigation" aria-label="منوی اصلی">

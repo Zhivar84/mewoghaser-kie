@@ -13,7 +13,10 @@ export const SAMPLE_STORIES: StoryPreviewItem[] = [
       NOT_ENOUGH_INFO: 11,
       NO_OPINION: 4,
     },
-    commentsCount: 14,
+    comments: [
+      "دو ساعت انتظار سخته، ولی بلاک کردن هم فرصت حرف زدن رو از هر دوتون گرفته.",
+      "قبلاً هم سر دیر رسیدن اختلاف داشتین؟",
+    ],
   },
   {
     id: "sample-2",
@@ -28,6 +31,24 @@ export const SAMPLE_STORIES: StoryPreviewItem[] = [
       NOT_ENOUGH_INFO: 6,
       NO_OPINION: 3,
     },
-    commentsCount: 22,
+    comments: [
+      "حریم خصوصی با پنهان‌کاری فرق داره.",
+      "شاید بهتره اول ازش بپرسی چی نگرانش کرده.",
+    ],
+  },
+  {
+    id: "sample-3",
+    tag: "کراش",
+    timeAgo: "دیروز",
+    title: "هر روز برام آهنگ می‌فرسته، یعنی به من علاقه داره؟",
+    body: "سه ماهه با هم همکلاسیم. هر شب یه آهنگ می‌فرسته و صبح می‌پرسه کدوم قسمتش رو بیشتر دوست داشتم. دیروز گفتم بیا با هم بریم کنسرت، گفت بذار به بقیه هم بگم. من زیادی از این آهنگا برداشت کردم؟",
+    initialVotes: {
+      GIRL: 4,
+      BOY: 2,
+      BOTH: 3,
+      NOT_ENOUGH_INFO: 62,
+      NO_OPINION: 13,
+    },
+    comments: ["شاید اونم مطمئن نیست منظورت یه قرار دونفره بوده."],
   },
 ];

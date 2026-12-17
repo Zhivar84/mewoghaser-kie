@@ -1,7 +1,4 @@
-import { SAMPLE_STORIES } from "@/components/sampleStories";
-import { StoryCardPreview } from "@/components/StoryCardPreview";
-const total = (story: (typeof SAMPLE_STORIES)[number]) =>
-  Object.values(story.initialVotes).reduce((a, b) => a + b, 0);
+import { StoryFeed } from "@/components/StoryFeed";
 import { Flame } from "lucide-react";
 
 export default function TrendingPage() {
@@ -19,13 +16,7 @@ export default function TrendingPage() {
         </div>
       </div>
 
-      <div className="grid gap-5">
-        {[...SAMPLE_STORIES]
-          .sort((a, b) => total(b) - total(a))
-          .map((story) => (
-            <StoryCardPreview key={story.id} story={story} />
-          ))}
-      </div>
+      <StoryFeed trending />
     </div>
   );
 }

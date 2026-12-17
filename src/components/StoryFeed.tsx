@@ -1,0 +1,109 @@
+"use client";
+import { useEffect, useState } from "react";
+import { Bookmark, PawPrint } from "lucide-react";
+import { StoryCardPreview, type StoryPreviewItem } from "./StoryCardPreview";
+import { SAMPLE_STORIES } from "./sampleStories";
+
+const savedKey = "tobego:saved";
+export function StoryFeed({
+  detail,
+  trending = false,
+}: {
+  detail?: string;
+  trending?: boolean;
+}) {
+  const [saved, setSaved] = useState<string[]>([]);
+  const [filter, setFilter] = useState("");
+  const [onlySaved, setOnlySaved] = useState(false);
+  const [notice, setNotice] = useState("");
+  useEffect(() => {
+    function read() {
+      try {
+        const ids = JSON.parse(localStorage.getItem(savedKey) ?? "[]");
+        if (Array.isArray(ids)) setSaved(ids);
+      } catch {
+        setNotice("ذخیره‌سازی در این مرورگر در دسترس نیست.");
+      }
+    }
+    read();
+    window.addEventListener("storage", read);
+    return () => window.removeEventListener("storage", read);
+  }, []);
+  function toggle(id: string) {
+    const ids = saved.includes(id)
+      ? saved.filter((x) => x !== id)
+      : [...saved, id];
+    setSaved(ids);
+    try {
+      localStorage.setItem(savedKey, JSON.stringify(ids));
+    } catch {
+      setNotice("تغییرات فقط تا وقتی این صفحه بازه می‌مونن.");
+    }
+  }
+  const total = (s: StoryPreviewItem) =>
+    Object.values(s.initialVotes).reduce((a, b) => a + b, 0);
+  const list = SAMPLE_STORIES.filter(
+    (s) =>
+      (!filter || s.tag === filter) && (!onlySaved || saved.includes(s.id)),
+  );
+  if (trending) list.sort((a, b) => total(b) - total(a));
+  return (
+    <>
+      {!detail && (
+        <div className="filters">
+          <label>
+            <PawPrint size={17} />
+            <select
+              aria-label="موضوع داستان"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="">همه موضوع‌ها</option>
+              {Array.from(new Set(SAMPLE_STORIES.map((s) => s.tag))).map(
+                (t) => (
+                  <option key={t}>{t}</option>
+                ),
+              )}
+            </select>
+          </label>
+          <button
+            aria-pressed={onlySaved}
+            onClick={() => setOnlySaved(!onlySaved)}
+          >
+            <Bookmark size={16} />
+            ذخیره‌ها ({saved.length.toLocaleString("fa-IR")})
+          </button>
+        </div>
+      )}
+      {notice && <p role="status">{notice}</p>}
+      <div className="grid gap-5">
+        {list.length === 0 && (
+          <div className="text-center py-8">
+            اینجا هنوز داستانی نیست.{" "}
+            <button
+              className="underline"
+              onClick={() => {
+                setFilter("");
+                setOnlySaved(false);
+              }}
+            >
+              نمایش همه
+            </button>
+          </div>
+        )}
+        {list.map((story, i) =>
+          detail && story.id !== detail ? null : (
+            <StoryCardPreview
+              key={story.id}
+              story={story}
+              detail={!!detail}
+              saved={saved.includes(story.id)}
+              toggle={() => toggle(story.id)}
+              next={list.length > 1 ? list[(i + 1) % list.length].id : null}
+            />
+          ),
+        )}
+      </div>
+    </>
+  );
+}
