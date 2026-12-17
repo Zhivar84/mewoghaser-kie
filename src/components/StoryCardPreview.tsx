@@ -70,7 +70,12 @@ export function StoryCardPreview({
   const best = Math.max(...Object.values(votes));
   const url = "/stories/" + id;
   async function share() {
-    const link = new URL(url, window.location.origin).href;
+    const link = new URL(
+      process.env.NEXT_PUBLIC_BASE_PATH
+        ? process.env.NEXT_PUBLIC_BASE_PATH + url + "/"
+        : url,
+      window.location.origin,
+    ).href;
     setNotice("");
     setFallback("");
     if (navigator.share) {

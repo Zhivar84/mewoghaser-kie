@@ -29,3 +29,11 @@
 - Keep `main` clean and deployable.
 - Create a branch per feature: `feat/<feature-name>` or `fix/<bug-name>`.
 - Open a Pull Request (PR) and have the other teammate review before merging.
+
+## GitHub Pages
+
+[پیش‌نمایش عمومی تو بگو](https://nonnoqteh.github.io/tobego/)
+
+نسخهٔ نمایشی از شاخهٔ `gh-pages` منتشر می‌شود. رأی و نظر محلی‌اند و ارسال داستان روی این نسخه غیرفعال است.
+
+برای انتشار نسخهٔ تازه از شاخهٔ فرانت‌اند در محیط لینوکس یا macOS با دسترسی نوشتن به ریپو، `npm ci` و سپس `npm run deploy:pages` را اجرا کنید. برای ساخت بدون انتشار از `npm run build:pages` استفاده کنید. خروجی در `out/` قرار می‌گیرد. تغییر شاخه‌های دیگر به‌تنهایی سایت را به‌روز نمی‌کند.

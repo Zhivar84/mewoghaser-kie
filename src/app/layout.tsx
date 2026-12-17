@@ -22,8 +22,8 @@ export const metadata: Metadata = {
     title: "تو بگو",
   },
   icons: {
-    icon: "/icon.svg",
-    apple: "/icon.svg",
+    icon: (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/icon.svg",
+    apple: (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/icon.svg",
   },
 };
 
@@ -36,12 +36,21 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
-      <body className={vazirmatn.className}>
+      <body
+        className={vazirmatn.className}
+        style={
+          {
+            "--sunset-image": "url(" + base + "/sunset.png)",
+            "--heart-image": "url(" + base + "/icon.svg)",
+          } as React.CSSProperties
+        }
+      >
         <ThemeProvider>
-          <PwaRegister />
+          {!process.env.NEXT_PUBLIC_BASE_PATH && <PwaRegister />}
           <AppShell>{children}</AppShell>
         </ThemeProvider>
       </body>

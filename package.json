@@ -4,11 +4,13 @@
   "private": true,
   "description": "یک وب‌اپلیکیشن ریسپانسیو و اپ‌مانند برای روایت و قضاوت ناشناس داستان‌های عاشقانه",
   "scripts": {
+    "build:pages": "NEXT_PUBLIC_BASE_PATH=/tobego next build && touch out/.nojekyll",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "deploy:pages": "npm run build:pages && gh-pages -d out --dotfiles"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",
@@ -23,6 +25,7 @@
     "@types/react-dom": "^19.1.0",
     "eslint": "^9.25.0",
     "eslint-config-next": "^15.3.0",
+    "gh-pages": "^6.3.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.8.0"
   }

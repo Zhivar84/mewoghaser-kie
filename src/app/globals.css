@@ -46,7 +46,7 @@ body {
   display: inline-block;
   width: 32px;
   height: 32px;
-  background: center/contain no-repeat url(/icon.svg);
+  background: center/contain no-repeat var(--heart-image);
 }
 main .pixel-heart {
   width: 20px;
@@ -86,7 +86,7 @@ main .pixel-heart {
   z-index: -1;
   background:
     linear-gradient(to right, transparent 32%, #ffe3cb 62%),
-    url(/sunset.png) left bottom/auto 100% no-repeat;
+    var(--sunset-image) left bottom/auto 100% no-repeat;
   image-rendering: pixelated;
 }
 .sunset h1 {
@@ -120,7 +120,7 @@ main .pixel-heart {
 }
 .dark .sunset::before {
   background-image:
-    linear-gradient(to right, transparent 32%, #462637 62%), url(/sunset.png);
+    linear-gradient(to right, transparent 32%, #462637 62%), var(--sunset-image);
   opacity: 0.77;
 }
 .dark .sunset h1 span {
@@ -166,14 +166,14 @@ main .pixel-heart {
       100% 100%,
       auto 100%;
     background-image:
-      linear-gradient(to left, #ffe3cb 30%, transparent 78%), url(/sunset.png);
+      linear-gradient(to left, #ffe3cb 30%, transparent 78%), var(--sunset-image);
     background-position:
       left bottom,
       -45px bottom;
   }
   .dark .sunset::before {
     background-image:
-      linear-gradient(to left, #462637 30%, transparent 78%), url(/sunset.png);
+      linear-gradient(to left, #462637 30%, transparent 78%), var(--sunset-image);
   }
   .sunset p {
     max-width: 52%;

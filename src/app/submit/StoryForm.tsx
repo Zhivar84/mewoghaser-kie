@@ -20,6 +20,7 @@ export function StoryForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (process.env.NEXT_PUBLIC_BASE_PATH) return;
     if (status !== "editing") return;
     if (!title.trim() || !body.trim()) {
       setError("عنوان و متن داستان رو بنویس.");
@@ -136,10 +137,15 @@ export function StoryForm() {
         )}
         <button
           type="submit"
+          disabled={!!process.env.NEXT_PUBLIC_BASE_PATH}
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#ba3350] text-white hover:bg-[#a32944] disabled:opacity-60"
         >
           <Send className="size-4 -scale-x-100" />
-          {status === "sending" ? "در حال ارسال…" : "ارسال ناشناس داستان"}
+          {process.env.NEXT_PUBLIC_BASE_PATH
+            ? "نسخهٔ نمایشی · ارسال داستان غیرفعال است"
+            : status === "sending"
+              ? "در حال ارسال…"
+              : "ارسال ناشناس داستان"}
         </button>
       </fieldset>
     </form>

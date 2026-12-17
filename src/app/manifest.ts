@@ -1,3 +1,4 @@
+export const dynamic = "force-static";
 import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -6,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "تو بگو",
     description:
       "روایت ناشناس داستان‌های عاشقانه و شکست‌های عشقی و قضاوت جمعی بدون نیاز به ثبت‌نام",
-    start_url: "/",
+    start_url: (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/",
     display: "standalone",
     orientation: "portrait",
     dir: "rtl",
@@ -15,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#BD364E",
     icons: [
       {
-        src: "/icon.svg",
+        src: (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/icon.svg",
         sizes: "any",
         type: "image/svg+xml",
         purpose: "any",
