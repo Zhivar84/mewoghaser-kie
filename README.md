@@ -20,8 +20,8 @@
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/nonnoqteh/judge-the-love.git
-   cd judge-the-love
+   git clone https://github.com/nonnoqteh/drama-judge.git
+   cd drama-judge
    ```
 2. Check [`TASKS.md`](./TASKS.md) for the task division, feature breakdown, and Git workflow.
 
