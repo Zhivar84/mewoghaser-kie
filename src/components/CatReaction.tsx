@@ -16,12 +16,18 @@ function Kitty({ mood }: { mood: Mood }) {
   const [fur, stripe] = moods[mood];
   const sleepy = mood === "NO_OPINION";
   const annoyed = mood === "disagree";
+  const gesturing = annoyed || mood === "agree";
   return (
     <g className={styles.kitty}>
-      <g className={styles.tail}>
-        <path d="M17 25h5v-2h1v-5h1v-2h3v1h1v4h-1v4h-2v2h-3v1h-5z" />
-        <path fill={fur} d="M18 26h5v-2h1v-5h1v-2h1v1h1v2h-1v4h-2v2h-2v1h-4z" />
-        <path fill={stripe} d="M24 20h2v2h-2z" />
+      <g transform={gesturing ? "translate(25 0) scale(-1 1)" : undefined}>
+        <g className={styles.tail}>
+          <path d="M17 25h5v-2h1v-5h1v-2h3v1h1v4h-1v4h-2v2h-3v1h-5z" />
+          <path
+            fill={fur}
+            d="M18 26h5v-2h1v-5h1v-2h1v1h1v2h-1v4h-2v2h-2v1h-4z"
+          />
+          <path fill={stripe} d="M24 20h2v2h-2z" />
+        </g>
       </g>
       <path d="M6 17h12v3h2v4h1v4H3v-4h1v-4h2z" />
       <path fill={fur} d="M7 18h10v3h2v4h1v2H4v-2h1v-4h2z" />
@@ -71,6 +77,22 @@ function Kitty({ mood }: { mood: Mood }) {
           <path fill="#295ba4" d="M4 8V5h2V3h8v2h2v2h3v2H4z" />
         )}
       </g>
+      {gesturing && (
+        <g className={styles.foreleg}>
+          <g transform={annoyed ? "translate(0 41) scale(1 -1)" : undefined}>
+            <path d="M16 20h4v-1h2v-2h1v-5h1v-1h3v1h1v5h3v1h1v5h-1v2h-8v-1h-7z" />
+            <path
+              fill={fur}
+              d="M15 20h6v-1h2v-1h1v-5h1v-1h1v1h1v5h3v1h1v3h-1v2h-6v-1h-9z"
+            />
+            <path
+              fill={stripe}
+              d="M18 20h1v2h-1zm2 0h1v1h-1zm8 0h3v1h-3zm0 2h2v1h-2z"
+            />
+            <path fill="#fff3d9" d="M25 13h1v3h-1zm-2 6h2v1h-2z" />
+          </g>
+        </g>
+      )}
     </g>
   );
 }
@@ -82,7 +104,13 @@ export function VoteCat({ mood }: { mood: Mood }) {
       className={styles.sprite}
       data-mood={mood}
       aria-hidden="true"
-      viewBox={paired ? "0 0 46 32" : "0 0 36 32"}
+      viewBox={
+        paired
+          ? "0 0 46 32"
+          : mood === "agree" || mood === "disagree"
+            ? "-3 0 40 32"
+            : "0 0 36 32"
+      }
       fill="#412333"
       shapeRendering="crispEdges"
     >
@@ -107,28 +135,6 @@ export function VoteCat({ mood }: { mood: Mood }) {
           fill="#389c85"
           d="M24 10h6v2h-2v2h-2v1h4v2h-6v-3h2v-2h-2zm4-8h7v2h-2v2h-2v1h4v2h-7V6h2V4h-2z"
         />
-      )}
-      {(mood === "agree" || mood === "disagree") && (
-        <g className={styles.sign}>
-          <g
-            transform={
-              mood === "agree"
-                ? "translate(18 7)"
-                : "translate(18 26) scale(1 -1)"
-            }
-          >
-            <path d="M0 9h4V7h2V5h1V1h1V0h4v1h1v6h3v1h1v5h-1v3h-1v2H5v-1H0z" />
-            <path
-              fill="#fff3d9"
-              d="M4 10h1V8h2V6h1V2h1V1h2v1h1v4h-1v2h4v1h1v3h-1v3h-1v2H6v-1H4z"
-            />
-            <path fill="#e1a273" d="M12 10h4v1h-4zm0 3h3v1h-3zm-6 2h8v2H6z" />
-            <path
-              fill={mood === "agree" ? "#45bb83" : "#f75c72"}
-              d="M1 10h3v6H1z"
-            />
-          </g>
-        </g>
       )}
     </svg>
   );

@@ -7,6 +7,10 @@
 .sprite[data-mood="BOTH"] {
   width: 68px;
 }
+.reactions .sprite {
+  width: 64px;
+  height: 52px;
+}
 .reactions {
   display: flex;
   align-items: center;
@@ -114,11 +118,13 @@
   .sprite[data-mood="NOT_ENOUGH_INFO"] .sign {
     animation: bob 2s steps(1) infinite;
   }
-  .sprite[data-mood="agree"] .sign {
-    animation: nod 3.5s steps(2) infinite;
+  .foreleg {
+    transform-origin: 16px 21px;
+    animation: lift 3.5s steps(2) infinite;
   }
-  .sprite[data-mood="disagree"] .sign {
-    animation: nod 4.4s steps(2) infinite reverse;
+  .sprite[data-mood="disagree"] .foreleg {
+    animation-name: lower;
+    animation-duration: 4.4s;
   }
   .sprite[data-mood="disagree"] .head {
     animation: shake 4.4s steps(1) infinite;
@@ -177,18 +183,28 @@
     transform: rotate(18deg);
   }
 }
-@keyframes nod {
+@keyframes lift {
   0%,
   60%,
+  80%,
   100% {
     transform: none;
   }
   70%,
   90% {
-    transform: translateY(-3px);
+    transform: rotate(-12deg);
   }
-  80% {
-    transform: translateY(1px);
+}
+@keyframes lower {
+  0%,
+  60%,
+  80%,
+  100% {
+    transform: none;
+  }
+  70%,
+  90% {
+    transform: rotate(9deg);
   }
 }
 @keyframes shake {
