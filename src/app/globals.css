@@ -3,26 +3,26 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-page: #fffbf7;
-  --bg-card: #ffffff;
+  --bg-page: #fff7ec;
+  --bg-card: #fffdf8;
   --bg-soft: #fdf2ec;
-  --border-warm: #f2e4da;
-  --text-main: #261c1a;
+  --border-warm: #ead7c9;
+  --text-main: #402534;
   --text-muted: #78655f;
-  --accent-primary: #e14d67;
+  --accent-primary: #bd364e;
   --accent-primary-hover: #cc3a54;
   --accent-secondary: #7c5cbf;
 }
 
 .dark {
-  --bg-page: #141115;
-  --bg-card: #1d181f;
-  --bg-soft: #27202a;
-  --border-warm: #302734;
+  --bg-page: #201720;
+  --bg-card: #2d2029;
+  --bg-soft: #422d37;
+  --border-warm: #513945;
   --text-main: #f6efea;
   --text-muted: #aa9ca2;
-  --accent-primary: #f0647d;
-  --accent-primary-hover: #e14d67;
+  --accent-primary: #ff93a1;
+  --accent-primary-hover: #bd364e;
   --accent-secondary: #9b7ee0;
 }
 
@@ -36,4 +36,180 @@ body {
   background-color: var(--bg-page);
   color: var(--text-main);
   font-feature-settings: "ss01";
+}
+
+.topbar {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-warm);
+}
+.pixel-heart {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  background: center/contain no-repeat url(/icon.svg);
+}
+main .pixel-heart {
+  width: 20px;
+  height: 20px;
+}
+.navigation,
+.navigation a,
+.sunset a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.navigation a {
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 14px;
+}
+.navigation a[aria-current],
+.navigation a:hover {
+  background: var(--bg-soft);
+  color: var(--accent-primary);
+}
+.sunset {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #ffe3cb;
+  color: #492237;
+  padding: 32px 38px;
+}
+.sunset::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to right, transparent 32%, #ffe3cb 62%),
+    url(/sunset.png) left bottom/auto 100% no-repeat;
+  image-rendering: pixelated;
+}
+.sunset h1 {
+  font-size: clamp(25px, 4vw, 36px);
+  font-weight: bold;
+}
+.sunset h1 span {
+  color: #b72f4d;
+}
+.sunset p {
+  margin: 6px 0 20px;
+  font-size: 15px;
+}
+.sunset a {
+  background: #bc3450;
+  color: white;
+  box-shadow: 0 4px #80263e;
+  width: fit-content;
+  padding: 11px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.sunset a:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.dark .sunset {
+  background: #462637;
+  color: #fff4ea;
+}
+.dark .sunset::before {
+  background-image:
+    linear-gradient(to right, transparent 32%, #462637 62%), url(/sunset.png);
+  opacity: 0.77;
+}
+.dark .sunset h1 span {
+  color: #ffadb5;
+}
+.story {
+  padding: clamp(16px, 3vw, 26px);
+  box-shadow: 0 3px 0 var(--border-warm);
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.choices button {
+  min-height: 44px;
+  font-size: 13px;
+}
+@media (max-width: 720px) {
+  .navigation {
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border-warm);
+    z-index: 10;
+    justify-content: space-evenly;
+    padding: 7px 0 calc(7px + env(safe-area-inset-bottom));
+  }
+  .navigation a {
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .sunset {
+    padding: 22px;
+    background: #ffa49e;
+  }
+  .sunset::before,
+  .dark .sunset::before {
+    background-size:
+      100% 100%,
+      auto 100%;
+    background-image:
+      linear-gradient(to left, #ffe3cb 30%, transparent 78%), url(/sunset.png);
+    background-position:
+      left bottom,
+      -45px bottom;
+  }
+  .dark .sunset::before {
+    background-image:
+      linear-gradient(to left, #462637 30%, transparent 78%), url(/sunset.png);
+  }
+  .sunset p {
+    max-width: 52%;
+    font-size: 13px;
+    line-height: 1.9;
+    margin-bottom: 12px;
+  }
+  .choices {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .choices button:last-child {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 450px) {
+  .sunset {
+    padding: 18px 14px;
+  }
+  .sunset::before,
+  .dark .sunset::before {
+    background-size:
+      100% 100%,
+      auto 82%;
+    background-position:
+      left bottom,
+      -56px bottom;
+    mask-image: linear-gradient(transparent 17%, black 39%);
+  }
+  .sunset {
+    background-color: #ffe3cb;
+  }
+  .dark .sunset {
+    background-color: #462637;
+  }
+  .sunset a {
+    padding: 11px 13px;
+    font-size: 13px;
+  }
 }

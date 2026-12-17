@@ -3,12 +3,7 @@
 import { useState } from "react";
 import { MessageCircle, Sparkles } from "lucide-react";
 
-type VerdictKey =
-  | "GIRL"
-  | "BOY"
-  | "BOTH"
-  | "NOT_ENOUGH_INFO"
-  | "NO_OPINION";
+type VerdictKey = "GIRL" | "BOY" | "BOTH" | "NOT_ENOUGH_INFO" | "NO_OPINION";
 
 interface VerdictOption {
   key: VerdictKey;
@@ -36,7 +31,7 @@ export interface StoryPreviewItem {
 export function StoryCardPreview({ story }: { story: StoryPreviewItem }) {
   const [selected, setSelected] = useState<VerdictKey | null>(null);
   const [votes, setVotes] = useState<Record<VerdictKey, number>>(
-    story.initialVotes
+    story.initialVotes,
   );
 
   const totalVotes = Object.values(votes).reduce((sum, n) => sum + n, 0);
@@ -55,7 +50,7 @@ export function StoryCardPreview({ story }: { story: StoryPreviewItem }) {
   };
 
   return (
-    <article className="rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-4 sm:p-5">
+    <article className="story rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between text-xs text-[var(--text-muted)]">
         <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-soft)] px-2.5 py-1 font-medium text-[var(--accent-primary)]">
           <Sparkles className="h-3 w-3" />
@@ -67,12 +62,13 @@ export function StoryCardPreview({ story }: { story: StoryPreviewItem }) {
       <h2 className="mb-2 text-base font-bold leading-snug sm:text-lg">
         {story.title}
       </h2>
-      <p className="mb-4 text-sm leading-7 text-[var(--text-muted)]">
-        {story.body}
-      </p>
+      <p className="mb-4 text-[15px] leading-8">{story.body}</p>
 
       {/* 5-Option Judging Buttons */}
-      <div className="flex flex-wrap gap-2">
+      <p className="mb-3 text-sm font-bold" aria-live="polite">
+        {selected ? "بقیه چی گفتن؟" : "حالا تو بگو، تقصیر کیه؟"}
+      </p>
+      <div className="choices">
         {VERDICT_OPTIONS.map((option) => {
           const isSelected = selected === option.key;
           const count = votes[option.key];
@@ -81,10 +77,11 @@ export function StoryCardPreview({ story }: { story: StoryPreviewItem }) {
 
           return (
             <button
+              aria-pressed={isSelected}
               key={option.key}
               type="button"
               onClick={() => handleVote(option.key)}
-              className={`relative overflow-hidden rounded-2xl border px-3 py-2 text-xs font-medium transition-all active:scale-[0.97] ${
+              className={`relative overflow-hidden rounded-xl border px-1 py-2 text-xs font-medium transition-transform active:scale-[0.97] ${
                 isSelected
                   ? "border-[var(--accent-primary)] bg-[var(--bg-soft)] font-bold text-[var(--accent-primary)]"
                   : "border-[var(--border-warm)] bg-[var(--bg-page)] text-[var(--text-main)] hover:border-[var(--accent-primary)]/50"
@@ -93,7 +90,7 @@ export function StoryCardPreview({ story }: { story: StoryPreviewItem }) {
               <span>{option.label}</span>
               {selected !== null && (
                 <span className="mr-1.5 text-[11px] opacity-80">
-                  {percent}%
+                  {percent.toLocaleString("fa-IR")}٪
                 </span>
               )}
             </button>
@@ -102,10 +99,10 @@ export function StoryCardPreview({ story }: { story: StoryPreviewItem }) {
       </div>
 
       <div className="mt-4 flex items-center justify-between border-t border-[var(--border-warm)] pt-3 text-xs text-[var(--text-muted)]">
-        <span>{totalVotes} رأی ثبت‌شده</span>
+        <span>{totalVotes.toLocaleString("fa-IR")} رأی ثبت‌شده</span>
         <span className="inline-flex items-center gap-1">
           <MessageCircle className="h-3.5 w-3.5" />
-          {story.commentsCount} نظر ناشناس
+          {story.commentsCount.toLocaleString("fa-IR")} نظر ناشناس
         </span>
       </div>
     </article>
