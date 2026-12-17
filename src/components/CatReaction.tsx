@@ -1,4 +1,5 @@
 "use client";
+import { celebrateVote } from "./Companion";
 import { useEffect, useState } from "react";
 import styles from "./Cats.module.css";
 
@@ -165,6 +166,7 @@ export function CatReaction({ id }: { id: string }) {
           onClick={() => {
             const next = choice === mood ? null : mood;
             choose(next);
+            if (next) celebrateVote();
             try {
               if (next) localStorage.setItem(key, next);
               else localStorage.removeItem(key);

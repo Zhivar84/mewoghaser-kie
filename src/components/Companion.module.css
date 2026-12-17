@@ -1,0 +1,161 @@
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--text-muted);
+}
+.toggle[aria-pressed="true"] {
+  color: var(--accent-primary);
+  background: var(--bg-soft);
+}
+.pet {
+  position: fixed;
+  z-index: 12;
+  left: 12px;
+  bottom: 18px;
+  width: 78px;
+  border-radius: 16px;
+  touch-action: manipulation;
+}
+.pet svg {
+  width: 100%;
+  overflow: visible;
+}
+@media (max-width: 1119px) {
+  .pet {
+    width: 56px;
+    left: 8px;
+    bottom: calc(13px + env(safe-area-inset-bottom));
+  }
+  :global(.navigation):has(~ * .pet) {
+    padding-left: 70px;
+  }
+}
+@media (min-width: 721px) and (max-width: 1119px) {
+  .pet {
+    position: static;
+    width: 48px;
+  }
+  :global(.topbar):has(.pet) {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  :global(.navigation):has(~ * .pet) {
+    padding-left: 0;
+  }
+}
+@media (max-width: 380px) {
+  :global(.navigation):has(~ * .pet) a {
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tail {
+    transform-origin: 27px 26px;
+    animation: sway 1.8s steps(4) infinite alternate;
+  }
+  .eyes {
+    transform-origin: 16px 18px;
+    animation: blink 4s steps(1) infinite;
+  }
+  .pet[data-pose="sleep"] .motion {
+    animation: breathe 2.8s steps(2) infinite;
+  }
+  .pet[data-pose="sleep"] .tail {
+    animation-duration: 4s;
+  }
+  .pet[data-pose="jump"] .motion {
+    animation: hop 0.8s steps(7);
+  }
+  .pet[data-pose="walk"] svg {
+    animation: stroll 4.2s steps(32);
+  }
+  .pet[data-pose="walk"] .stepA,
+  .pet[data-pose="walk"] .stepB {
+    animation: step 0.36s steps(2) infinite alternate;
+  }
+  .pet[data-pose="walk"] .stepB {
+    animation-direction: alternate-reverse;
+  }
+  .pencil {
+    animation: step 0.25s steps(2) infinite alternate;
+  }
+  .heart {
+    animation: rise 1.45s steps(10);
+  }
+  @keyframes rise {
+    to {
+      transform: translateY(-13px);
+      opacity: 0;
+    }
+  }
+  @keyframes step {
+    to {
+      transform: translate(2px, -2px);
+    }
+  }
+  @keyframes breathe {
+    50% {
+      transform: translateY(-2px);
+    }
+  }
+  @keyframes blink {
+    47%,
+    97% {
+      transform: scaleY(0.28);
+    }
+    50%,
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes sway {
+    to {
+      transform: rotate(20deg);
+    }
+  }
+  @keyframes hop {
+    12%,
+    70% {
+      transform: translateY(2px);
+    }
+    40% {
+      transform: translateY(-20px);
+    }
+    85% {
+      transform: translateY(-5px);
+    }
+  }
+  @keyframes stroll {
+    0% {
+      transform: translateX(0) scaleX(-1);
+    }
+    49% {
+      transform: translateX(var(--distance, 8px)) scaleX(-1);
+    }
+    50% {
+      transform: translateX(var(--distance, 8px));
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+  @media (min-width: 1120px) {
+    .pet[data-pose="walk"] {
+      --distance: min(120px, calc(50vw - 548px));
+      animation: travel 4.2s steps(32);
+    }
+    .pet[data-pose="walk"] svg {
+      --distance: 0px;
+    }
+    @keyframes travel {
+      50% {
+        transform: translateX(var(--distance));
+      }
+    }
+  }
+}

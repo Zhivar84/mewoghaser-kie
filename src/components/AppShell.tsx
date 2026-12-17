@@ -1,5 +1,6 @@
 "use client";
 
+import { Companion } from "./Companion";
 import { PixelCat } from "./PixelCat";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -36,13 +37,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <button
-            onClick={toggleTheme}
-            className="grid size-11 place-items-center rounded-full border border-[var(--border-warm)]"
-            aria-label={theme === "light" ? "حالت تاریک" : "حالت روشن"}
-          >
-            {theme === "light" ? <Moon size={28} /> : <Sun size={28} />}
-          </button>
+          <div className="flex items-center gap-1">
+            <Companion />
+            <button
+              onClick={toggleTheme}
+              className="grid size-11 place-items-center rounded-full border border-[var(--border-warm)]"
+              aria-label={theme === "light" ? "حالت تاریک" : "حالت روشن"}
+            >
+              {theme === "light" ? <Moon size={28} /> : <Sun size={28} />}
+            </button>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-[896px] px-4 pt-5 pb-28 sm:pt-8">

@@ -166,14 +166,16 @@ main .pixel-heart {
       100% 100%,
       auto 100%;
     background-image:
-      linear-gradient(to left, #ffe3cb 30%, transparent 78%), var(--sunset-image);
+      linear-gradient(to left, #ffe3cb 30%, transparent 78%),
+      var(--sunset-image);
     background-position:
       left bottom,
       -45px bottom;
   }
   .dark .sunset::before {
     background-image:
-      linear-gradient(to left, #462637 30%, transparent 78%), var(--sunset-image);
+      linear-gradient(to left, #462637 30%, transparent 78%),
+      var(--sunset-image);
   }
   .sunset p {
     max-width: 52%;
@@ -456,6 +458,41 @@ select {
     animation: kitten-hop 340ms steps(3);
   }
   @keyframes kitten-hop {
-    50% { transform: translateY(-3px); }
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+}
+.note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+.note-actions button {
+  min-height: 40px;
+  padding-inline: 5px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+}
+.note-actions button[aria-pressed] {
+  border: 1px solid var(--border-warm);
+}
+.note-actions button[aria-pressed="true"] {
+  border-color: var(--accent-primary);
+  background: var(--bg-soft);
+  font-weight: bold;
+}
+.note-actions button svg[data-mood] {
+  width: 34px;
+  height: 32px;
+}
+@media (min-width: 721px) and (max-width: 1119px) {
+  html {
+    scroll-padding-top: 96px;
   }
 }

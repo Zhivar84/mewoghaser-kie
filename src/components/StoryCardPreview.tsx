@@ -1,4 +1,5 @@
 "use client";
+import { celebrateVote } from "./Companion";
 
 import { CatReaction, VoteCat } from "./CatReaction";
 import { useState, useEffect } from "react";
@@ -187,6 +188,7 @@ export function StoryCardPreview({
                 if (selected === choice) return;
                 setPulse((p) => p + 1);
                 setSelected(choice);
+                celebrateVote();
                 try {
                   localStorage.setItem(key, choice);
                 } catch {

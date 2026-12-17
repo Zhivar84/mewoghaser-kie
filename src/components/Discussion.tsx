@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { MessageCircle, X } from "@/components/CatIcons";
 import { PixelCat } from "./PixelCat";
 
+import { VoteCat } from "./CatReaction";
+import { celebrateVote } from "./Companion";
+type Rating = 1 | -1;
 type Note = { text: string; parent: number | null };
 export function Discussion({
   id,
@@ -17,11 +20,17 @@ export function Discussion({
   const [reply, setReply] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
   const [temporary, setTemporary] = useState(false);
+  const [sort, setSort] = useState("latest");
+  const [ratings, setRatings] = useState<Record<number, Rating>>({});
   const input = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     try {
       const values = JSON.parse(sessionStorage.getItem(key) ?? "[]");
       if (Array.isArray(values)) setNotes(values);
+      const stored = JSON.parse(
+        sessionStorage.getItem(key + ":ratings") ?? "{}",
+      );
+      if (stored && typeof stored === "object") setRatings(stored);
     } catch {
       setTemporary(true);
     }
@@ -30,6 +39,41 @@ export function Discussion({
     ...comments.map((text) => ({ text, parent: null })),
     ...notes,
   ];
+  function rate(i: number, rating: Rating) {
+    const next = { ...ratings };
+    if (next[i] === rating) delete next[i];
+    else {
+      next[i] = rating;
+      celebrateVote();
+    }
+    setRatings(next);
+    try {
+      sessionStorage.setItem(key + ":ratings", JSON.stringify(next));
+    } catch {
+      setTemporary(true);
+    }
+  }
+  const roots = all
+    .map((note, i) => ({ ...note, i }))
+    .filter((n) => n.parent === null);
+  const threads = new Map<number, number[]>();
+  all.forEach((note, i) => {
+    if (note.parent === null) return;
+    const list = threads.get(note.parent) ?? [];
+    list.push(i);
+    threads.set(note.parent, list);
+  });
+  roots.sort((a, b) => {
+    if (sort === "oldest") return a.i - b.i;
+    if (sort === "popular")
+      return (ratings[b.i] ?? 0) - (ratings[a.i] ?? 0) || b.i - a.i;
+    if (sort === "discussed")
+      return (
+        (threads.get(b.i)?.length ?? 0) - (threads.get(a.i)?.length ?? 0) ||
+        b.i - a.i
+      );
+    return b.i - a.i;
+  });
   function renderNote(note: Note, i: number) {
     return (
       <div key={i} className="flex items-start gap-2 my-3">
@@ -41,22 +85,35 @@ export function Discussion({
           <p className="whitespace-pre-wrap text-sm leading-7 [overflow-wrap:anywhere]">
             {note.text}
           </p>
-          {note.parent === null && (
-            <>
+          <div className="note-actions">
+            {([1, -1] as const).map((value) => (
               <button
-                className="text-xs py-2 text-[var(--accent-primary)]"
-                onClick={() => {
-                  setReply(i);
-                  input.current?.focus();
-                }}
+                type="button"
+                key={value}
+                aria-label={value === 1 ? "پسندیدن نظر" : "نپسندیدن نظر"}
+                aria-pressed={ratings[i] === value}
+                onClick={() => rate(i, value)}
               >
-                پاسخ
+                <VoteCat mood={value === 1 ? "agree" : "disagree"} />
+                <span>{ratings[i] === value ? "۱" : "۰"}</span>
               </button>
-              {all.map((child, j) =>
-                child.parent === i ? renderNote(child, j) : null,
-              )}
-            </>
-          )}
+            ))}
+            {note.parent === null && (
+              <>
+                <button
+                  className="text-xs py-2 text-[var(--accent-primary)]"
+                  onClick={() => {
+                    setReply(i);
+                    input.current?.focus();
+                  }}
+                >
+                  پاسخ
+                </button>
+              </>
+            )}
+          </div>
+          {note.parent === null &&
+            threads.get(i)?.map((j) => renderNote(all[j], j))}
         </div>
       </div>
     );
@@ -73,7 +130,20 @@ export function Discussion({
         {all.length.toLocaleString("fa-IR")} نظر
       </button>
       <section hidden={!open} id={key} className="notes">
-        {all.map((n, i) => (n.parent === null ? renderNote(n, i) : null))}
+        <label className="flex items-center justify-between gap-2 border-b border-[var(--border-warm)] pb-2 text-xs">
+          ترتیب نظرها
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="rounded-xl bg-[var(--bg-soft)] px-2 py-3"
+          >
+            <option value="latest">تازه‌ترین</option>
+            <option value="oldest">قدیمی‌ترین</option>
+            <option value="popular">محبوب‌ترین</option>
+            <option value="discussed">بیشترین پاسخ</option>
+          </select>
+        </label>
+        {roots.map((n) => renderNote(n, n.i))}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -113,8 +183,8 @@ export function Discussion({
           <div className="flex items-center justify-between gap-2">
             <small>
               {temporary
-                ? "نظر فقط تا بارگذاری مجدد می‌مونه."
-                : "پیش‌نمایش · نظرت فقط توی همین تب دیده می‌شه."}
+                ? "تغییرات فقط تا بارگذاری مجدد می‌مونن."
+                : "پیش‌نمایش · نظر و واکنش‌ها فقط توی همین تب دیده می‌شن."}
             </small>
             <button className="send" disabled={!draft.trim()}>
               {reply === null ? "ثبت نظر" : "ثبت پاسخ"}
