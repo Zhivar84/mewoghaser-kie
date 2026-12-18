@@ -10,6 +10,12 @@ type PosterData = {
   id: string;
   results: { label: string; percent: number }[];
 };
+function storyLink(id: string) {
+  return new URL(
+    (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/stories/" + id + "/",
+    location.origin,
+  ).href;
+}
 async function paint(
   canvas: HTMLCanvasElement,
   data: PosterData,
@@ -124,13 +130,7 @@ async function paint(
   ctx.textAlign = "center";
   text("به نظرت حق با کیه؟", 540, 1680, 44, red);
   ctx.direction = "ltr";
-  text(
-    new URL((process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/stories/" + data.id + "/", window.location.origin).href.replace(/^https?:\/\//, ""),
-    540,
-    1825,
-    27,
-    ink,
-  );
+  text(storyLink(data.id).replace(/^https?:\/\//, ""), 540, 1825, 27, ink);
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error("PNG"))),
@@ -178,14 +178,8 @@ export function StoryPoster({ data }: { data: PosterData }) {
       if (url) URL.revokeObjectURL(url);
     };
   }, [open, show, payload, data.id]);
-  function storyLink() {
-    return new URL(
-      (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/stories/" + data.id + "/",
-      location.origin,
-    ).href;
-  }
   async function copy() {
-    const url = storyLink();
+    const url = storyLink(data.id);
     try {
       await navigator.clipboard.writeText(url);
       setMessage("لینک داستان کپی شد.");
@@ -197,7 +191,9 @@ export function StoryPoster({ data }: { data: PosterData }) {
     if (!file) return;
     try {
       await navigator.share(
-        asLink ? { title: data.title, url: storyLink() } : { files: [file] },
+        asLink
+          ? { title: data.title, url: storyLink(data.id) }
+          : { files: [file] },
       );
     } catch (e) {
       if (!(e instanceof Error && e.name === "AbortError"))

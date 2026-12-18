@@ -1,39 +1,47 @@
 # میوقصر کیه (mewoghaser-kie)
 
-یک وب‌اپلیکیشن ریسپانسیو و اپ‌مانند (Mobile-First & Desktop) برای روایت **ناشناس** داستان‌های عاشقانه و شکست‌های عشقی و **قضاوت ناشناس** آن‌ها توسط کاربران دیگر — **بدون نیاز به ثبت‌نام یا ورود**.
+وب‌اپ فارسی برای روایت داستان، رأی‌گیری و گفت‌وگو با پیشی‌های پیکسلی. کاربر می‌تواند مهمان بماند یا یک پروفایل محلی با نام مستعار بسازد.
 
-## ایده اصلی (Core Concept)
-- **بدون ثبت‌نام و کاملاً ناشناس:** کاربران بدون ساخت اکانت و بدون ذکر نام، داستان خودشان را می‌نویسند.
-- **قضاوت جمعی:** سایر کاربران (باز هم بدون نام و ثبت‌نام) داستان را می‌خوانند و رأی می‌دهند که مقصر کیست:
-  - میوقصر دختره
-  - میوقصر پسره
-  - میوقصر هردوشونن
-  - اطلاعات کافی نیست
-  - نظری ندارم / رد کردن
-- **نمایش نتایج زنده:** پس از ثبت رأی، درصد آرای جامعه و نظرات ناشناس نمایش داده می‌شود.
+[نسخهٔ نمایشی](https://nonnoqteh.github.io/mewoghaser-kie/) · [تقسیم کار](TASKS.md) · [قرارداد پیشنهادی API](docs/API.md)
 
-## Team
-- **@nonnoqteh** — Full-Stack Developer
-- **@Zhivar84** — Full-Stack Developer
+## اجرای پروژه
 
-## Getting Started
+از Node.js 24 و npm استفاده کنید. فونت وزیرمتن همراه پروژه از بستهٔ Fontsource بارگذاری می‌شود. [مجوز فونت](public/Vazirmatn-LICENSE.txt)
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/nonnoqteh/mewoghaser-kie.git
-   cd mewoghaser-kie
-   ```
-2. Check [`TASKS.md`](./TASKS.md) for the task division, feature breakdown, and Git workflow.
+```bash
+git clone https://github.com/nonnoqteh/mewoghaser-kie.git
+cd mewoghaser-kie
+npm ci
+npm run dev
+```
 
-## Workflow
-- Keep `main` clean and deployable.
-- Create a branch per feature: `feat/<feature-name>` or `fix/<bug-name>`.
-- Open a Pull Request (PR) and have the other teammate review before merging.
+[صفحهٔ اصلی](http://localhost:3000/) در اولین بازدید کاربر را به «پیشی من» هدایت می‌کند. با ادامهٔ مهمان یا ذخیرهٔ پیشی، کاربر به مقصد اولیه برمی‌گردد.
 
-## GitHub Pages
+| فرمان | کاربرد |
+| --- | --- |
+| `npm run check` | ESLint، بررسی TypeScript و تست‌های Node |
+| `npm run build` و سپس `npm start` | اجرای نسخهٔ عادی Next.js |
+| `npm run build:pages` | ساخت خروجی ایستا در `out/` با مسیر مبتنی بر نام ریپوی origin |
+| `npm run deploy:pages` | ساخت و انتشار روی شاخهٔ gh-pages با دسترسی نوشتن |
 
-[پیش‌نمایش عمومی میوقصر کیه](https://nonnoqteh.github.io/mewoghaser-kie/)
+برای فرمان‌های Pages از پوستهٔ سازگار با Bash استفاده کنید. برای آزمایش محلی خروجی در همان مسیر عمومی، بعد از ساخت این فرمان‌ها را از ریشهٔ ریپو اجرا کنید.
 
-نسخهٔ نمایشی از شاخهٔ `gh-pages` منتشر می‌شود. رأی و نظر محلی‌اند و ارسال داستان روی این نسخه غیرفعال است.
+```bash
+preview=$(mktemp -d)
+ln -s "$PWD/out" "$preview/mewoghaser-kie"
+python3 -m http.server 8080 --bind 127.0.0.1 --directory "$preview"
+```
 
-برای انتشار نسخهٔ تازه از شاخهٔ فرانت‌اند در محیط لینوکس یا macOS با دسترسی نوشتن به ریپو، `npm ci` و سپس `npm run deploy:pages` را اجرا کنید. برای ساخت بدون انتشار از `npm run build:pages` استفاده کنید. خروجی در `out/` قرار می‌گیرد. تغییر شاخه‌های دیگر به‌تنهایی سایت را به‌روز نمی‌کند.
+[پیش‌نمایش محلی](http://127.0.0.1:8080/mewoghaser-kie/) روی پورت ۸۰۸۰ در دسترس است. انتشار Pages مستقل از ادغام در main است. در پوشهٔ out و شاخهٔ gh-pages کد منبع را ویرایش نکنید.
+
+## چه داده‌ای کجا می‌ماند؟
+
+| قابلیت | رفتار فعلی |
+| --- | --- |
+| پروفایل، نشانک، رأی و پسند داستان | در مرورگر با localStorage |
+| داستان آزمایشی در Pages، نظر، پاسخ و پنهان‌کردن | در همان تب با sessionStorage |
+| داستان‌های نمونه، رأی‌های اولیه و داغ‌ترین‌ها | دادهٔ ثابت در src/components/sampleStories.ts |
+| گزارش تخلف | فعلاً پنهان‌سازی محلی، بدون ارسال به مدیر |
+| ارسال داستان در اجرای عادی | درخواست به POST /api/stories که سرورش هنوز در این ریپو پیاده نشده |
+
+هیچ‌کدام از داده‌های محلی حساب احرازشده محسوب نمی‌شوند. لینک عمومی و پوستر برای داستان‌های نمونه فعال‌اند. هنگام اتصال سرور، داستان‌های خصوصی آزمایشی را خودکار منتشر نکنید.

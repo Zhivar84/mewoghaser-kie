@@ -168,7 +168,7 @@ export function Companion() {
   }, []);
   useEffect(() => {
     if (hidden) return;
-    let idle: number, action: number, walking: number;
+    let idle: number, action: number;
     let busy = false;
     function wake() {
       clearTimeout(idle);
@@ -210,7 +210,7 @@ export function Companion() {
       }
     }
     wake();
-    walking = window.setInterval(() => {
+    const walking = window.setInterval(() => {
       if (
         document.visibilityState === "visible" &&
         performance.now() - lastActivity < 17000

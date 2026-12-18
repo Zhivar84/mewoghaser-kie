@@ -33,6 +33,7 @@ html {
 }
 
 body {
+  font-family: "Vazirmatn Variable", sans-serif;
   background-color: var(--bg-page);
   color: var(--text-main);
   font-feature-settings: "ss01";

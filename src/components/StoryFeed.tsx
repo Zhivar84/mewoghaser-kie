@@ -2,7 +2,9 @@
 import { readStored } from "./readStored";
 import { useEffect, useState } from "react";
 import { Bookmark, PawPrint } from "@/components/CatIcons";
-import { StoryCardPreview, type StoryPreviewItem } from "./StoryCardPreview";
+import type { StoryPreviewItem } from "./storyPreview";
+import { voteTotal } from "@/lib/stories";
+import { StoryCardPreview } from "./StoryCardPreview";
 import { readStories } from "./localStories";
 import { authorName, useCat } from "./catProfile";
 import { SAMPLE_STORIES } from "./sampleStories";
@@ -58,8 +60,6 @@ export function StoryFeed({
       setNotice("تغییرات فقط تا وقتی این صفحه بازه می‌مونن.");
     }
   }
-  const total = (s: StoryPreviewItem) =>
-    Object.values(s.initialVotes).reduce((a, b) => a + b, 0);
   const stories = [...local, ...SAMPLE_STORIES].map((story) =>
     story.profileId
       ? { ...story, nickname: authorName(cat, story.profileId, story.nickname) }
@@ -69,7 +69,8 @@ export function StoryFeed({
     (s) =>
       (!filter || s.tag === filter) && (!onlySaved || saved.includes(s.id)),
   );
-  if (trending) list.sort((a, b) => total(b) - total(a));
+  if (trending)
+    list.sort((a, b) => voteTotal(b.initialVotes) - voteTotal(a.initialVotes));
   return (
     <>
       {!detail && (

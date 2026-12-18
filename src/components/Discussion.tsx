@@ -1,4 +1,5 @@
 "use client";
+import { limits } from "@/lib/stories";
 import { readStored } from "./readStored";
 import { Byline } from "@/components/Byline";
 import { useEffect, useRef, useState } from "react";
@@ -204,7 +205,7 @@ export function Discussion({
             ref={input}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            maxLength={600}
+            maxLength={limits.comment}
             rows={2}
             placeholder="تو چی فکر می‌کنی؟"
             aria-label="متن نظر"

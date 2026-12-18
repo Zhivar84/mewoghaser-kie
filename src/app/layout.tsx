@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Vazirmatn } from "next/font/google";
+import "@fontsource-variable/vazirmatn";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { PwaRegister } from "@/components/PwaRegister";
@@ -7,16 +7,10 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { FirstVisit } from "@/components/FirstVisit";
 import "./globals.css";
 
-const vazirmatn = Vazirmatn({
-  subsets: ["arabic"],
-  weight: ["400", "500", "700"],
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: "میوقصر کیه | روایت و قضاوت ناشناس",
   description:
-    "بدون ثبت‌نام و بدون اسم، داستان عاشقانه یا شکست عشقی‌ت رو بنویس و بذار بقیه منصفانه قضاوتش کنن.",
+    "با نام مستعار یا به‌صورت مهمان، داستان عاشقانه یا شکست عشقی‌ت رو بنویس و بذار بقیه منصفانه قضاوتش کنن.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -42,7 +36,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
       <body
-        className={vazirmatn.className}
         style={
           {
             "--sunset-image": "url(" + base + "/sunset.png)",
