@@ -1,0 +1,104 @@
+x-app: &app
+  image: mewo:${RELEASE_TAG:-local}
+  build: .
+  restart: unless-stopped
+  init: true
+  security_opt: [no-new-privileges:true]
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mewo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "mewo"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    networks: [data]
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["npm","run","db:migrate"]
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?}@db:5432/mewo
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [data]
+  api:
+    <<: *app
+    command: ["npm","run","api"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://mewo_app:${APP_DB_PASSWORD:?}@db:5432/mewo
+      SESSION_SECRET: ${SESSION_SECRET:?}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?}
+      APP_ORIGIN: https://${SITE_HOST:?}
+      API_HOST: 0.0.0.0
+      TRUST_PROXY_HOPS: 1
+    ports: ["127.0.0.1:3100:3100"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [data,backend]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3100/health/ready').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  web:
+    <<: *app
+    environment:
+      EDGE_API: "1"
+    command: ["npm","start","--","-H","0.0.0.0"]
+    networks: [frontend]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_HOST: ${SITE_HOST:?}
+    ports: ["80:80","443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_healthy}
+    networks: [frontend,backend]
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    entrypoint: ["/bin/sh","/backup.sh","daily"]
+    environment:
+      PGDATABASE: mewo
+      PGUSER: postgres
+      PGHOST: db
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+    networks: [data]
+    volumes:
+      - ./deploy/backup.sh:/backup.sh:ro
+      - backups:/backups
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD-SHELL","find /backups -name 'mewo-*.dump' -mmin -1560 | grep -q ."]
+      interval: 1m
+      timeout: 5s
+      retries: 3
+networks:
+  data: {internal: true}
+  backend: {}
+  frontend: {}
+volumes:
+  pgdata:
+  backups:
+  certs:
