@@ -1,6 +1,6 @@
 import type { Category, StoryInput, VerdictKey, Votes } from "./stories";
 
-// Proposed JSON representations. See docs/API.md for paths and authorization.
+// JSON representations. See docs/API.md for paths and authorization.
 export type Reaction = "like" | "dislike";
 export type Author = { nickname: string | null };
 export type Profile = Author & {
@@ -40,3 +40,18 @@ export type FeedQuery = {
   cursor?: string;
   limit?: number;
 };
+
+export type ReportInput = {
+  targetType: "story" | "comment";
+  targetId: string;
+  reason: "privacy" | "harassment" | "spam" | "other";
+};
+export type PendingReport = ReportInput & {
+  id: string;
+  createdAt: string;
+  storyId: string;
+  title: string | null;
+  body: string;
+  hidden: boolean;
+};
+export type ReportDecision = { decision: "hide" | "dismiss" };
