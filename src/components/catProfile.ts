@@ -1,4 +1,5 @@
 "use client";
+import { readStored } from "./readStored";
 import { useEffect, useState } from "react";
 export const coats = [
   ["نارنجی", "#ffb55e", "#cc6634"],
@@ -21,13 +22,13 @@ export const initialCat: CatProfile = {
   extras: [],
   avatar: false,
 };
-const key = "tobego:cat";
+const key = "miyoghasr-kie:cat";
 export function useCat() {
   const [cat, setCat] = useState(initialCat);
   useEffect(() => {
     function read() {
       try {
-        const value = JSON.parse(localStorage.getItem(key) ?? "null");
+        const value = JSON.parse(readStored(localStorage, key) ?? "null");
         if (!value) {
           setCat(initialCat);
           return;

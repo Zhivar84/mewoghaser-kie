@@ -31,9 +31,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     <>
       <header className="topbar">
         <div className="mx-auto flex max-w-[896px] items-center justify-between px-4 py-3">
-          <Link href="/" className="flex items-center gap-2 text-2xl font-bold">
+          <Link href="/" className="flex items-center gap-1 whitespace-nowrap text-lg font-bold min-[1120px]:text-2xl">
             <PixelCat happy size={40} />
-            تو بگو
+            میوقصر کیه
           </Link>
           <nav className="navigation" aria-label="منوی اصلی">
             {NAV_ITEMS.map(({ href, label, icon: Icon }) => (

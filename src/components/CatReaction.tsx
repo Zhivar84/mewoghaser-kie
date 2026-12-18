@@ -1,4 +1,5 @@
 "use client";
+import { readStored } from "./readStored";
 import { celebrateVote } from "./Companion";
 import { useEffect, useState } from "react";
 import styles from "./Cats.module.css";
@@ -142,11 +143,11 @@ export function VoteCat({ mood }: { mood: Mood }) {
 }
 
 export function CatReaction({ id }: { id: string }) {
-  const key = "tobego:reaction:" + id;
+  const key = "miyoghasr-kie:reaction:" + id;
   const [choice, choose] = useState<string | null>(null);
   useEffect(() => {
     try {
-      choose(localStorage.getItem(key));
+      choose(readStored(localStorage, key));
     } catch {
       /* In-memory reactions still work. */
     }

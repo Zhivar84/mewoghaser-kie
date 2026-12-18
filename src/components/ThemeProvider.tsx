@@ -1,5 +1,6 @@
 "use client";
 
+import { readStored } from "./readStored";
 import {
   createContext,
   useContext,
@@ -24,7 +25,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    const stored = localStorage.getItem("jtl-theme") as Theme | null;
+    const stored = readStored(localStorage, "miyoghasr-kie:theme") as Theme | null;
     const prefersDark = window.matchMedia(
       "(prefers-color-scheme: dark)"
     ).matches;
@@ -36,7 +37,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const toggleTheme = () => {
     setTheme((prev) => {
       const next: Theme = prev === "light" ? "dark" : "light";
-      localStorage.setItem("jtl-theme", next);
+      localStorage.setItem("miyoghasr-kie:theme", next);
       document.documentElement.classList.toggle("dark", next === "dark");
       return next;
     });

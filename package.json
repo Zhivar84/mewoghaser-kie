@@ -1,10 +1,10 @@
 {
-  "name": "tobego",
+  "name": "miyoghasr-kie",
   "version": "0.1.0",
   "private": true,
   "description": "یک وب‌اپلیکیشن ریسپانسیو و اپ‌مانند برای روایت و قضاوت ناشناس داستان‌های عاشقانه",
   "scripts": {
-    "build:pages": "NEXT_PUBLIC_BASE_PATH=/tobego next build && touch out/.nojekyll",
+    "build:pages": "NEXT_PUBLIC_BASE_PATH=/miyoghasr-kie next build && touch out/.nojekyll",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

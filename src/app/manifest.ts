@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "تو بگو | ToBego",
-    short_name: "تو بگو",
+    name: "میوقصر کیه",
+    short_name: "میوقصر کیه",
     description:
       "روایت ناشناس داستان‌های عاشقانه و شکست‌های عشقی و قضاوت جمعی بدون نیاز به ثبت‌نام",
     start_url: (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/",
