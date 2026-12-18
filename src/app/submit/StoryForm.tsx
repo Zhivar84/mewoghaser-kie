@@ -1,9 +1,11 @@
 "use client";
-import { Nickname, readNickname } from "@/components/Nickname";
+import { Byline } from "@/components/Byline";
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { CheckCircle, Send, ShieldCheck } from "@/components/CatIcons";
+import { CheckCircle, Send } from "@/components/CatIcons";
+import { addStory } from "@/components/localStories";
+import { useCat } from "@/components/catProfile";
 import { submitStory } from "./submitStory";
 
 const categories = ["رابطه فعلی", "شکست عشقی", "کراش", "دوراهی رابطه"];
@@ -12,6 +14,8 @@ const field =
 const muted = "text-xs font-normal text-[var(--text-muted)]";
 
 export function StoryForm() {
+  const cat = useCat();
+  const preview = !!process.env.NEXT_PUBLIC_BASE_PATH;
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [status, setStatus] = useState<"editing" | "sending" | "sent">(
@@ -21,7 +25,6 @@ export function StoryForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (process.env.NEXT_PUBLIC_BASE_PATH) return;
     if (status !== "editing") return;
     if (!title.trim() || !body.trim()) {
       setError("عنوان و متن داستان رو بنویس.");
@@ -35,8 +38,18 @@ export function StoryForm() {
     setError("");
     setStatus("sending");
     try {
+      if (preview) {
+        addStory({
+          title: title.trim(),
+          body: body.trim(),
+          tag: String(data.get("category")),
+          profileId: cat.profileId,
+        });
+        setStatus("sent");
+        return;
+      }
       const problem = await submitStory({
-        nickname: readNickname(data),
+        nickname: cat.profileId ? cat.name.trim() || undefined : undefined,
         title: title.trim(),
         body: body.trim(),
         category: String(data.get("category")),
@@ -48,7 +61,11 @@ export function StoryForm() {
       }
       setError(problem);
     } catch {
-      setError("پاسخی از سرور نگرفتیم. نمی‌دونیم داستان ثبت شده یا نه.");
+      setError(
+        preview
+          ? "ذخیره در این تب ممکن نیست. متن داستان هنوز اینجاست."
+          : "پاسخی از سرور نگرفتیم. نمی‌دونیم داستان ثبت شده یا نه.",
+      );
     }
     setStatus("editing");
   }
@@ -60,7 +77,9 @@ export function StoryForm() {
         className="rounded-2xl bg-[var(--bg-soft)] p-6 text-center"
       >
         <CheckCircle className="mx-auto mb-3" size={44} />
-        <p className="mb-4 font-bold">داستانت ارسال شد.</p>
+        <p className="mb-4 font-bold">
+          {preview ? "داستانت فقط در این تب ذخیره شد." : "داستانت ارسال شد."}
+        </p>
 
         <Link href="/" className="text-sm underline">
           برگشت به داستان‌ها
@@ -75,12 +94,7 @@ export function StoryForm() {
         disabled={status === "sending"}
         className="min-w-0 space-y-5 text-sm font-bold"
       >
-        <p className="flex items-start gap-2 rounded-2xl bg-[var(--bg-soft)] p-3 text-xs font-normal leading-6">
-          <ShieldCheck size={26} />
-          توی داستانت شماره، نشونی یا مشخصات شخصی کسی رو ننویس.
-        </p>
-
-        <Nickname />
+        <Byline cat={cat} />
         <label className="block">
           عنوان داستان
           <span aria-hidden className={muted + " float-left"}>
@@ -127,14 +141,22 @@ export function StoryForm() {
             placeholder="از جایی شروع کن که ماجرا عوض شد…"
           />
         </label>
-        <label className="block">
-          برچسب‌ها <span className={muted}>(اختیاری، با ویرگول جدا کن)</span>
-          <input
-            name="tags"
-            className={field}
-            placeholder="اعتماد، فاصله، دلخوری"
-          />
-        </label>
+        {!preview && (
+          <label className="block">
+            برچسب‌ها <span className={muted}>(اختیاری، با ویرگول جدا کن)</span>
+            <input
+              name="tags"
+              className={field}
+              placeholder="اعتماد، فاصله، دلخوری"
+            />
+          </label>
+        )}
+        {preview && (
+          <p className="text-xs leading-6 font-normal">
+            نسخهٔ آزمایشی · داستان عمومی نمی‌شه و با بستن این تب از دسترس خارج
+            می‌شه.
+          </p>
+        )}
         {error && (
           <p role="alert" className="font-normal leading-6">
             {error}
@@ -142,15 +164,14 @@ export function StoryForm() {
         )}
         <button
           type="submit"
-          disabled={!!process.env.NEXT_PUBLIC_BASE_PATH}
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#ba3350] text-white hover:bg-[#a32944] disabled:opacity-60"
         >
           <Send size={26} />
-          {process.env.NEXT_PUBLIC_BASE_PATH
-            ? "نسخهٔ نمایشی · ارسال داستان غیرفعال است"
+          {preview
+            ? "ذخیرهٔ داستان در این تب"
             : status === "sending"
               ? "در حال ارسال…"
-              : "ارسال ناشناس داستان"}
+              : "ارسال داستان"}
         </button>
       </fieldset>
     </form>

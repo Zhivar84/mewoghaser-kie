@@ -3,6 +3,8 @@ import { readStored } from "./readStored";
 import { useEffect, useState } from "react";
 import { Bookmark, PawPrint } from "@/components/CatIcons";
 import { StoryCardPreview, type StoryPreviewItem } from "./StoryCardPreview";
+import { readStories } from "./localStories";
+import { authorName, useCat } from "./catProfile";
 import { SAMPLE_STORIES } from "./sampleStories";
 
 const savedKey = "mewoghaser-kie:saved";
@@ -13,6 +15,8 @@ export function StoryFeed({
   detail?: string;
   trending?: boolean;
 }) {
+  const cat = useCat();
+  const [local, setLocal] = useState<StoryPreviewItem[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
   const [filter, setFilter] = useState("");
   const [onlySaved, setOnlySaved] = useState(false);
@@ -30,6 +34,19 @@ export function StoryFeed({
     window.addEventListener("storage", read);
     return () => window.removeEventListener("storage", read);
   }, []);
+  useEffect(() => {
+    if (!process.env.NEXT_PUBLIC_BASE_PATH || detail || trending) return;
+    function loadStories() {
+      try {
+        setLocal(readStories());
+      } catch {
+        setNotice("خوندن داستان‌های این تب ممکن نیست.");
+      }
+    }
+    loadStories();
+    window.addEventListener("pageshow", loadStories);
+    return () => window.removeEventListener("pageshow", loadStories);
+  }, [detail, trending]);
   function toggle(id: string) {
     const ids = saved.includes(id)
       ? saved.filter((x) => x !== id)
@@ -43,7 +60,12 @@ export function StoryFeed({
   }
   const total = (s: StoryPreviewItem) =>
     Object.values(s.initialVotes).reduce((a, b) => a + b, 0);
-  const list = SAMPLE_STORIES.filter(
+  const stories = [...local, ...SAMPLE_STORIES].map((story) =>
+    story.profileId
+      ? { ...story, nickname: authorName(cat, story.profileId, story.nickname) }
+      : story,
+  );
+  const list = stories.filter(
     (s) =>
       (!filter || s.tag === filter) && (!onlySaved || saved.includes(s.id)),
   );
@@ -60,11 +82,9 @@ export function StoryFeed({
               onChange={(e) => setFilter(e.target.value)}
             >
               <option value="">همه موضوع‌ها</option>
-              {Array.from(new Set(SAMPLE_STORIES.map((s) => s.tag))).map(
-                (t) => (
-                  <option key={t}>{t}</option>
-                ),
-              )}
+              {Array.from(new Set(stories.map((s) => s.tag))).map((t) => (
+                <option key={t}>{t}</option>
+              ))}
             </select>
           </label>
           <button

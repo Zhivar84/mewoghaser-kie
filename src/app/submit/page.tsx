@@ -11,14 +11,7 @@ export default function SubmitPage() {
             <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[var(--bg-soft)] text-[var(--accent-primary)]">
               <PenLine size={26} />
             </span>
-            <div>
-              <h1 className="text-base font-bold sm:text-lg">
-                روایت داستان ناشناس
-              </h1>
-              <p className="text-xs text-[var(--text-muted)]">
-                بدون نام، بدون ثبت‌نام
-              </p>
-            </div>
+            <h1 className="text-base font-bold sm:text-lg">نوشتن داستان</h1>
           </div>
 
           <Link

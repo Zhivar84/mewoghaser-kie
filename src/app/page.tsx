@@ -9,7 +9,7 @@ export default function HomePage() {
         <h1>
           <span>میوقصر کیه؟</span>
         </h1>
-        <p>بی‌اسم بنویس و ببین بقیه چی فکر می‌کنن.</p>
+        <p>داستانت رو بنویس و ببین بقیه چی فکر می‌کنن.</p>
         <Link href="/submit">
           <PenLine size={26} />
           نوشتن داستان
