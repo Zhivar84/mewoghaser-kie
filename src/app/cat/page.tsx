@@ -209,15 +209,15 @@ export default function Room() {
       </div>
       {!destination && saved.profileId && (
         <>
-          <Rewards
-            full
-            owner={saved.profileId}
-            key={"medals" + saved.profileId}
-          />
           <Activity
             key={saved.profileId}
             owner={saved.profileId}
             name={saved.name}
+          />
+          <Rewards
+            full
+            owner={saved.profileId}
+            key={"medals" + saved.profileId}
           />
         </>
       )}
