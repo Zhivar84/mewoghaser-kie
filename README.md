@@ -20,7 +20,7 @@
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/nonnoqteh/miyoghasr-kie.git
+   git clone https://github.com/nonnoqteh/tobego.git miyoghasr-kie
    cd miyoghasr-kie
    ```
 2. Check [`TASKS.md`](./TASKS.md) for the task division, feature breakdown, and Git workflow.
@@ -32,7 +32,7 @@
 
 ## GitHub Pages
 
-[پیش‌نمایش عمومی میوقصر کیه](https://nonnoqteh.github.io/miyoghasr-kie/)
+[پیش‌نمایش عمومی میوقصر کیه](https://nonnoqteh.github.io/tobego/)
 
 نسخهٔ نمایشی از شاخهٔ `gh-pages` منتشر می‌شود. رأی و نظر محلی‌اند و ارسال داستان روی این نسخه غیرفعال است.
 
