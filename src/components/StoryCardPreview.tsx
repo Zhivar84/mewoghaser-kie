@@ -12,6 +12,7 @@ import {
   Crown,
   Bookmark,
   ArrowLeft,
+  ArrowRight,
   PawPrint,
 } from "@/components/CatIcons";
 
@@ -52,6 +53,7 @@ type Props = {
   story: StoryPreviewItem;
   saved: boolean;
   toggle: () => void;
+  previous: string | null;
   next: string | null;
   detail: boolean;
 };
@@ -59,6 +61,7 @@ export function StoryCardPreview({
   story,
   saved,
   toggle,
+  previous,
   next,
   detail,
 }: Props) {
@@ -256,23 +259,53 @@ export function StoryCardPreview({
         >
           <ReportCat size={36} /> گزارش
         </button>
-        {next &&
-          (detail ? (
-            <Link href={"/stories/" + next}>
-              <ArrowLeft size={36} /> داستان بعدی
-            </Link>
-          ) : (
-            <button
-              className="next"
-              onClick={() => {
-                const target = document.getElementById(next);
-                target?.focus({ preventScroll: true });
-                target?.scrollIntoView({ block: "start" });
-              }}
-            >
-              <ArrowLeft size={36} /> داستان بعدی
-            </button>
-          ))}
+        {previous && next && (
+          <nav className="story-nav" aria-label="جابه‌جایی بین داستان‌ها">
+            {[
+              {
+                direction: "next",
+                targetId: next,
+                label: "داستان بعدی",
+                Icon: ArrowRight,
+              },
+              {
+                direction: "previous",
+                targetId: previous,
+                label: "داستان قبلی",
+                Icon: ArrowLeft,
+              },
+            ].map(({ direction, targetId, label, Icon }) => {
+              const content = (
+                <>
+                  <Icon size={36} />
+                  {label}
+                </>
+              );
+              return detail ? (
+                <Link
+                  key={direction}
+                  className={direction}
+                  href={"/stories/" + targetId}
+                >
+                  {content}
+                </Link>
+              ) : (
+                <button
+                  key={direction}
+                  type="button"
+                  className={direction}
+                  onClick={() => {
+                    const target = document.getElementById(targetId);
+                    target?.focus({ preventScroll: true });
+                    target?.scrollIntoView({ block: "start" });
+                  }}
+                >
+                  {content}
+                </button>
+              );
+            })}
+          </nav>
+        )}
         <div id={"report-" + id} hidden={!report} className="report-panel">
           ارسال گزارش هنوز فعال نیست. می‌تونی داستان رو فقط توی این تب پنهان
           کنی.{" "}

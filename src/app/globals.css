@@ -226,7 +226,7 @@ select {
 .poll-title,
 .actions,
 .actions > button,
-.actions > a {
+.story-nav > * {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -285,9 +285,7 @@ select {
   position: relative;
 }
 .poll-title svg,
-.filters label svg,
-.actions a,
-.actions .next {
+.filters label svg {
   color: var(--accent-primary);
 }
 .poll-title small {
@@ -441,11 +439,27 @@ select {
 .actions .report {
   --tone: #e85869;
 }
-.actions .next,
-.actions > a {
+.story-nav {
   --tone: #20a489;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-basis: 100%;
 }
-.actions > :is(button, a) {
+.actions .story-nav > :is(button, a) {
+  flex: 1 1 0;
+  max-width: 180px;
+}
+.story-nav .previous {
+  flex-direction: row-reverse;
+}
+@media (max-width: 540px) {
+  .story-nav > * {
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+:is(.actions, .story-nav) > :is(button, a) {
   flex: 1 1 0;
   justify-content: center;
   min-height: 56px;
@@ -457,11 +471,11 @@ select {
   background: color-mix(in srgb, var(--tone) 11%, var(--bg-card));
   box-shadow: 0 2px color-mix(in srgb, var(--tone) 28%, var(--bg-card));
 }
-.actions > :is(button, a):is(:hover, :focus-visible, [aria-expanded="true"]) {
+:is(.actions, .story-nav) > :is(button, a):is(:hover, :focus-visible, [aria-expanded="true"]) {
   background: color-mix(in srgb, var(--tone) 22%, var(--bg-card));
   border-color: var(--tone);
 }
-.actions > :is(button, a):active {
+:is(.actions, .story-nav) > :is(button, a):active {
   transform: translateY(2px);
   box-shadow: none;
 }
@@ -553,7 +567,7 @@ select {
     gap: 3px;
   }
   .actions > button,
-  .actions > a {
+  .story-nav > * {
     font-size: 12px;
   }
 }
