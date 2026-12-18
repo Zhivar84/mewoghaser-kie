@@ -1,0 +1,25 @@
+#gate {
+  max-width: 510px;
+  margin-top: 4vh;
+}
+#gate textarea {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid #e8cebf;
+  padding: 12px;
+  border-radius: 12px;
+  resize: vertical;
+  overflow-wrap: anywhere;
+  font: 13px/1.5 monospace;
+  background: #fff7ec;
+  color: inherit;
+}
+#gate button {
+  margin-top: 8px;
+}
+#gate input {
+  display: block;
+}
+#gate [role="status"] {
+  color: #a42e4a;
+}
