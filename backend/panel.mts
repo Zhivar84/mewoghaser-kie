@@ -2,7 +2,14 @@ import Fastify from "fastify";
 import { readFile } from "node:fs/promises";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import { page, path, resolution } from "./validation.mts";
+import {
+  reviewPage,
+  restriction,
+  visibility,
+  page,
+  path,
+  resolution,
+} from "./validation.mts";
 
 const port = z.coerce.number().int().min(1).max(65535);
 const env = z
@@ -84,5 +91,25 @@ panel.get("/panel/reports", async (req) => {
 panel.put("/panel/reports/:id", async (req) =>
   request("reports/" + path.parse(req.params).id, resolution.parse(req.body)),
 );
+for (const list of ["users", "blocked", "content", "hidden", "history"]) {
+  panel.get("/panel/" + list, async (req) => {
+    const { q, cursor } = reviewPage.parse(req.query);
+    return request(
+      list +
+        "?" +
+        new URLSearchParams({ limit: "10", q, ...(cursor ? { cursor } : {}) }),
+    );
+  });
+}
+for (const kind of ["users", "authors", "content"]) {
+  panel.put("/panel/" + kind + "/:id", async (req) =>
+    request(
+      kind + "/" + path.parse(req.params).id,
+      kind === "content"
+        ? visibility.parse(req.body)
+        : restriction.parse(req.body),
+    ),
+  );
+}
 await panel.listen({ host: "127.0.0.1", port: env.PANEL_PORT });
 console.log("http://" + host + "\nLocal panel code: " + key);

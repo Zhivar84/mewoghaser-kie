@@ -151,3 +151,27 @@ footer {
     padding: 8px 10px;
   }
 }
+nav,
+#search:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+nav button {
+  flex: auto;
+}
+nav button[aria-pressed="true"] {
+  background: #402534;
+  color: #fff7ec;
+}
+#query {
+  min-width: 100px;
+  flex: 1;
+}
+#hint {
+  margin-bottom: 18px;
+}
+#more {
+  width: 100%;
+}

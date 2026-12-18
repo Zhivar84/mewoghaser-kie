@@ -35,16 +35,29 @@
       <p id="status" role="status"></p>
       <section id="dashboard" hidden>
         <div id="stats"></div>
+        <nav aria-label="مدیریت">
+          <button data-view="reports" aria-pressed="true">گزارش‌ها</button>
+          <button data-view="users">کاربران</button>
+          <button data-view="blocked">مسدودها</button>
+          <button data-view="content">نوشته‌ها</button>
+          <button data-view="hidden">پنهان‌شده‌ها</button>
+          <button data-view="history">سابقه</button>
+        </nav>
         <div class="bar">
-          <h2>گزارش‌های باز</h2>
+          <h2 id="heading">گزارش‌های باز</h2>
           <button id="reload">تازه‌سازی</button>
         </div>
-        <p>
-          قدیمی‌ترین گزارش‌ها اول نمایش داده می‌شن. پنهان کردن نوشته، پاسخ‌هاش
-          رو هم از دید کاربرها خارج می‌کنه.
-        </p>
+        <p id="hint"></p>
+        <form id="search" hidden>
+          <input
+            type="search"
+            aria-label="جست‌وجو"
+            maxlength="100"
+            id="query"
+          /><button>جست‌وجو</button>
+        </form>
         <div id="queue"></div>
-        <button id="more" hidden>گزارش‌های بیشتر</button>
+        <button id="more" hidden>نمایش بیشتر</button>
       </section>
     </main>
   </body>
