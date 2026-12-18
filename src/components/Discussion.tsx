@@ -142,7 +142,12 @@ export function Discussion({
         onClick={() => setOpen(!open)}
       >
         <MessageCircle size={36} />
-        {all.length.toLocaleString("fa-IR")} نظر
+        <span className="action-label">
+          نظرها{" "}
+          <span className="action-count" aria-live="polite">
+            {all.length.toLocaleString("fa-IR")}
+          </span>
+        </span>
       </button>
       <section hidden={!open} id={key} className="notes">
         <label className="flex items-center justify-between gap-2 border-b border-[var(--border-warm)] pb-2 text-xs">

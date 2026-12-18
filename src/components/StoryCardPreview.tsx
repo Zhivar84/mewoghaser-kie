@@ -6,6 +6,7 @@ import { StoryPoster } from "./StoryPoster";
 import { CatReaction, VoteCat } from "./CatReaction";
 import { useState, useEffect } from "react";
 import {
+  LikeCat,
   ReportCat,
   HideCat,
   ReplyCat,
@@ -38,6 +39,7 @@ export interface StoryPreviewItem {
   title: string;
   body: string;
   initialVotes: Record<VerdictKey, number>;
+  initialLikes?: number;
   comments: string[];
 }
 
@@ -62,6 +64,37 @@ export function StoryCardPreview({
 }: Props) {
   const { id, title, body, tag, timeAgo, initialVotes, comments } = story;
   const key = "mewoghaser-kie:vote:" + id;
+  const likeKey = "mewoghaser-kie:like:" + id;
+  const [liked, setLiked] = useState(false);
+  useEffect(() => {
+    function syncLike() {
+      try {
+        setLiked(localStorage.getItem(likeKey) === "1");
+      } catch {
+        setNotice("ذخیره‌سازی در مرورگر در دسترس نیست.");
+      }
+    }
+    function onStorage(event: StorageEvent) {
+      if (event.key === likeKey || event.key === null) syncLike();
+    }
+    syncLike();
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", syncLike);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", syncLike);
+    };
+  }, [likeKey]);
+  function toggleLike() {
+    setLiked(!liked);
+    if (!liked) celebrateVote();
+    try {
+      if (liked) localStorage.removeItem(likeKey);
+      else localStorage.setItem(likeKey, "1");
+    } catch {
+      setNotice("تغییر لایک فقط در این صفحه می‌مونه.");
+    }
+  }
   const [selected, setSelected] = useState<VerdictKey | null>(null);
   const [pulse, setPulse] = useState(0);
   const [notice, setNotice] = useState("");
@@ -155,9 +188,7 @@ export function StoryCardPreview({
       <CatReaction id={id} />
       <div className="poll-title">
         <PawPrint size={21} />
-        <strong>
-          {selected ? "بقیه چی گفتن؟" : "به نظرت میوقصر کیه؟"}
-        </strong>
+        <strong>{selected ? "بقیه چی گفتن؟" : "به نظرت میوقصر کیه؟"}</strong>
         {pulse > 0 && <span key={pulse} className="pixel-heart pop" />}
         <small aria-live="polite">{fa(total)} رأی</small>
       </div>
@@ -194,6 +225,20 @@ export function StoryCardPreview({
         })}
       </div>
       <footer className="actions">
+        <button
+          type="button"
+          className="story-like"
+          aria-pressed={liked}
+          onClick={toggleLike}
+        >
+          <LikeCat size={36} />
+          <span className="action-label">
+            لایک{" "}
+            <span className="action-count" aria-live="polite">
+              {fa((story.initialLikes ?? 0) + Number(liked))}
+            </span>
+          </span>
+        </button>
         <Discussion id={id} comments={comments} />
         <button
           className="report"

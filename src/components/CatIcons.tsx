@@ -130,6 +130,19 @@ export const Share2 = icon(
     <Kitten x={1} y={10} fur={mint} />
   </>,
 );
+export const LikeCat = icon(
+  "like-cat",
+  <>
+    <Kitten x={5} y={1} />
+    <path
+      fill={rose}
+      d="M5 11h5v2h4v-2h5v2h2v4h-2v2h-3v2h-2v2h-4v-2H8v-2H5v-2H3v-4h2z"
+    />
+    <path fill={cream} d="M2 13h4v1h1v3H2zm20 0h-4v1h-1v3h5z" />
+    <path fill={cream} stroke="none" d="M8 13h2v2H8z" />
+  </>,
+);
+
 export const MessageCircle = icon(
   "meow",
   <>
