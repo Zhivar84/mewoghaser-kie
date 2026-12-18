@@ -1,4 +1,4 @@
-import type { StoryPreviewItem } from "./StoryCardPreview";
+import type { StoryPreviewItem } from "./storyPreview";
 export const SAMPLE_STORIES: StoryPreviewItem[] = [
   {
     id: "sample-1",

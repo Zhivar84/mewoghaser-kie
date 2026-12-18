@@ -16,36 +16,8 @@ import {
   PawPrint,
 } from "@/components/CatIcons";
 
-type VerdictKey = "GIRL" | "BOY" | "BOTH" | "NOT_ENOUGH_INFO" | "NO_OPINION";
-
-interface VerdictOption {
-  key: VerdictKey;
-  label: string;
-}
-
-const VERDICT_OPTIONS: VerdictOption[] = [
-  { key: "GIRL", label: "میوقصر دختره" },
-  { key: "BOY", label: "میوقصر پسره" },
-  { key: "BOTH", label: "میوقصر هردوشونن" },
-  { key: "NOT_ENOUGH_INFO", label: "اطلاعات کافی نیست" },
-  { key: "NO_OPINION", label: "نظر ندم" },
-];
-
-export interface StoryPreviewItem {
-  profileId?: string;
-  local?: boolean;
-  nickname?: string;
-  id: string;
-  tag: string;
-  timeAgo: string;
-  title: string;
-  body: string;
-  initialVotes: Record<VerdictKey, number>;
-  initialLikes?: number;
-  initialDislikes?: number;
-  comments: string[];
-}
-
+import { previewPoll, VERDICT_OPTIONS, type VerdictKey } from "@/lib/stories";
+import type { StoryPreviewItem } from "./storyPreview";
 import Link from "@/components/AppLink";
 import { PixelCat } from "./PixelCat";
 import { Discussion } from "./Discussion";
@@ -116,10 +88,7 @@ export function StoryCardPreview({
       setNotice("ذخیره‌سازی در مرورگر در دسترس نیست.");
     }
   }, [key, id]);
-  const votes = { ...initialVotes };
-  if (selected) votes[selected]++;
-  const total = Object.values(votes).reduce((a, b) => a + b, 0);
-  const best = Math.max(...Object.values(votes));
+  const { total, results } = previewPoll(initialVotes, selected);
   const url = "/stories/" + id;
   function hide(value: boolean) {
     setHidden(value);
@@ -176,12 +145,7 @@ export function StoryCardPreview({
                 title,
                 body,
                 tag,
-                results: selected
-                  ? VERDICT_OPTIONS.map(({ key, label }) => ({
-                      label,
-                      percent: Math.round((100 * votes[key]) / total),
-                    }))
-                  : [],
+                results: selected ? results : [],
               }}
             />
           </>
@@ -207,8 +171,7 @@ export function StoryCardPreview({
         <small aria-live="polite">{fa(total)} رأی</small>
       </div>
       <div className={"choices" + (selected ? " results" : "")}>
-        {VERDICT_OPTIONS.map(({ key: choice, label }) => {
-          const percent = total ? Math.round((votes[choice] * 100) / total) : 0;
+        {results.map(({ key: choice, label, percent, leading }) => {
           return (
             <button
               key={choice}
@@ -230,9 +193,7 @@ export function StoryCardPreview({
               )}
               <VoteCat mood={choice} />
               {label}
-              {selected && votes[choice] === best && (
-                <Crown size={24} label="بیشترین رأی" />
-              )}
+              {selected && leading && <Crown size={24} label="بیشترین رأی" />}
               {selected && <b>{fa(percent)}٪</b>}
             </button>
           );

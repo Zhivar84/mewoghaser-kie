@@ -8,7 +8,7 @@ import { addStory } from "@/components/localStories";
 import { useCat } from "@/components/catProfile";
 import { submitStory } from "./submitStory";
 
-const categories = ["رابطه فعلی", "شکست عشقی", "کراش", "دوراهی رابطه"];
+import { categories, limits, storyInput } from "@/lib/stories";
 const field =
   "mt-2 w-full rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-page)] px-4 py-3 text-base font-normal outline-none focus:ring-2 focus:ring-[var(--accent-primary)]";
 const muted = "text-xs font-normal text-[var(--text-muted)]";
@@ -26,35 +26,30 @@ export function StoryForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status !== "editing") return;
-    if (!title.trim() || !body.trim()) {
-      setError("عنوان و متن داستان رو بنویس.");
+    const input = storyInput(
+      new FormData(event.currentTarget),
+      title,
+      body,
+      cat.profileId ? cat.name : undefined,
+    );
+    if (!input) {
+      setError("عنوان، متن و موضوع داستان رو بررسی کن.");
       return;
     }
-    const data = new FormData(event.currentTarget);
-    const tags = String(data.get("tags") ?? "")
-      .split(/[,،]/)
-      .map((tag) => tag.trim())
-      .filter(Boolean);
     setError("");
     setStatus("sending");
     try {
       if (preview) {
         addStory({
-          title: title.trim(),
-          body: body.trim(),
-          tag: String(data.get("category")),
+          title: input.title,
+          body: input.body,
+          tag: input.category,
           profileId: cat.profileId,
         });
         setStatus("sent");
         return;
       }
-      const problem = await submitStory({
-        nickname: cat.profileId ? cat.name.trim() || undefined : undefined,
-        title: title.trim(),
-        body: body.trim(),
-        category: String(data.get("category")),
-        tags: Array.from(new Set(tags)),
-      });
+      const problem = await submitStory(input);
       if (!problem) {
         setStatus("sent");
         return;
@@ -98,11 +93,12 @@ export function StoryForm() {
         <label className="block">
           عنوان داستان
           <span aria-hidden className={muted + " float-left"}>
-            {title.length.toLocaleString("fa-IR")} از ۱۰۰
+            {title.length.toLocaleString("fa-IR")} از{" "}
+            {limits.title.toLocaleString("fa-IR")}
           </span>
           <input
             required
-            maxLength={100}
+            maxLength={limits.title}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className={field}
@@ -129,11 +125,12 @@ export function StoryForm() {
         <label className="block">
           چی شد؟
           <span aria-hidden className={muted + " float-left"}>
-            {body.length.toLocaleString("fa-IR")} از ۵٬۰۰۰
+            {body.length.toLocaleString("fa-IR")} از{" "}
+            {limits.body.toLocaleString("fa-IR")}
           </span>
           <textarea
             required
-            maxLength={5000}
+            maxLength={limits.body}
             rows={6}
             value={body}
             onChange={(e) => setBody(e.target.value)}

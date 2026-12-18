@@ -1,4 +1,5 @@
 "use client";
+import { limits } from "@/lib/stories";
 import { readStored } from "./readStored";
 import { useEffect, useState } from "react";
 export const coats = [
@@ -43,7 +44,7 @@ export function useCat() {
           setCat({
             profileId:
               typeof value.profileId === "string" ? value.profileId : undefined,
-            name: value.name.slice(0, 20),
+            name: value.name.slice(0, limits.nickname),
             coat: value.coat,
             extras: extras.filter((x) => value.extras.includes(x)),
             avatar: value.avatar === true,

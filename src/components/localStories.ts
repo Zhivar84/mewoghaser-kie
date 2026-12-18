@@ -1,4 +1,4 @@
-import type { StoryPreviewItem } from "./StoryCardPreview";
+import type { StoryPreviewItem } from "./storyPreview";
 
 const key = "mewoghaser-kie:local-stories";
 export function readStories(): StoryPreviewItem[] {

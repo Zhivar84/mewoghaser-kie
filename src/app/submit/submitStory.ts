@@ -1,12 +1,5 @@
-type StoryInput = {
-  nickname?: string;
-  title: string;
-  body: string;
-  category: string;
-  tags: string[];
-};
+import type { StoryInput } from "@/lib/stories";
 
-// Proposed payload until the stories API contract is finalized.
 export async function submitStory(story: StoryInput) {
   const response = await fetch("/api/stories", {
     method: "POST",
@@ -17,10 +10,13 @@ export async function submitStory(story: StoryInput) {
 
   if (response.status === 429) return "کمی صبر کن و دوباره تلاش کن.";
   if (
-    !response.ok ||
-    response.headers.get("content-type")?.includes("text/html")
+    response.status !== 201 ||
+    !response.headers.get("content-type")?.includes("application/json")
   ) {
     return "ارسال داستان انجام نشد. متن هنوز اینجاست، کمی بعد دوباره امتحان کن.";
   }
-  return null;
+  const result = await response.json().catch(() => null);
+  return typeof result?.id === "string" && result.id.trim()
+    ? null
+    : "شناسهٔ داستان دریافت نشد. وضعیت ثبت مشخص نیست.";
 }

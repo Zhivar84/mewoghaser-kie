@@ -1,4 +1,5 @@
 "use client";
+import { limits } from "@/lib/stories";
 import { useState, useRef, useEffect } from "react";
 import {
   useCat,
@@ -106,7 +107,7 @@ export default function Room() {
           نام مستعار پیشی (اختیاری)
           <input
             aria-describedby="cat-name-hint"
-            maxLength={20}
+            maxLength={limits.nickname}
             autoComplete="off"
             placeholder="مثلاً دارچین"
             value={cat.name}
