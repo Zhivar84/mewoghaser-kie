@@ -40,6 +40,17 @@ export function moderation(app: FastifyInstance, sql: DB, secret: string) {
     return res.code(202).send(result);
   });
 
+  app.get("/api/admin/overview", async () => {
+    const [stats] = await sql`SELECT
+      (SELECT count(*)::int FROM profiles) AS profiles,
+      (SELECT count(*)::int FROM reports WHERE decision IS NULL) AS pending,
+      (SELECT count(*)::int FROM reports WHERE decision IS NOT NULL) AS reviewed,
+      count(*)::int AS stories,
+      coalesce(sum(child_count),0)::int AS comments,
+      coalesce(sum(votes),0)::int AS votes
+      FROM posts WHERE story_id IS NULL AND NOT hidden`;
+    return stats;
+  });
   app.get("/api/admin/reports", async (req) => {
     const q = page.parse(req.query);
     const { after, finish } = pagination(secret, ["reports"], q);

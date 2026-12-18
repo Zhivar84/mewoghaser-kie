@@ -1,0 +1,153 @@
+@font-face {
+  font-family: cat;
+  src: url(/font.woff2);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  width: min(900px, 94%);
+  padding: 24px 0 64px;
+  background: #fff7ec;
+  color: #402534;
+  font:
+    15px/1.85 cat,
+    sans-serif;
+}
+header,
+.bar,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header {
+  border-bottom: 1px dashed #ddbfab;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+header b,
+small {
+  font-size: 13px;
+  color: #a42e4a;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-size: 21px;
+}
+p {
+  color: #765d57;
+  font-size: 14px;
+  margin: 8px 0;
+}
+#gate,
+article,
+#stats div {
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid #ead7c9;
+  background: #fffdf9;
+  box-shadow: 0 3px #f4e3d6;
+}
+#gate {
+  margin: 10vh auto 0;
+  max-width: 380px;
+  text-align: center;
+  padding: 30px;
+}
+#gate label {
+  display: block;
+  text-align: right;
+  margin-top: 18px;
+}
+#gate button,
+input {
+  width: 100%;
+}
+input,
+button {
+  padding: 10px 16px;
+  font: inherit;
+  border-radius: 14px;
+  border: 1px solid #e8cebf;
+  background: #fffdf9;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  font-weight: bold;
+}
+button:hover {
+  border-color: #a42e4a;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.primary {
+  color: white;
+  background: #ad3150;
+  border-color: transparent;
+}
+#stats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-bottom: 28px;
+}
+#stats div {
+  text-align: center;
+  padding: 12px 4px;
+  font-size: 13px;
+}
+#stats b {
+  display: block;
+  font-size: 24px;
+}
+#stats div:first-child {
+  background: #ffdfdf;
+}
+#stats div:nth-child(2) {
+  background: #d9f3ea;
+}
+.bar,
+#status {
+  text-align: center;
+  justify-content: space-between;
+}
+article {
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+article p {
+  white-space: pre-wrap;
+  max-height: 240px;
+  overflow: auto;
+  background: #fff6ee;
+  border-radius: 12px;
+  padding: 12px;
+  color: #402534;
+}
+footer {
+  justify-content: end;
+  margin-top: 16px;
+}
+#leave {
+  margin-inline-start: auto;
+}
+@media (max-width: 680px) {
+  #stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  button {
+    padding: 8px 10px;
+  }
+}

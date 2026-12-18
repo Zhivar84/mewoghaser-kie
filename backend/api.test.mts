@@ -371,3 +371,40 @@ test("private posts and replies stay unnamed after a rename, with owner access",
     null,
   );
 });
+
+test("moderator overview aggregates visible activity without personal data", async () => {
+  const a = visitor();
+  const path = "/admin/overview";
+  await a("GET", path, undefined, 401);
+  const stats = () => a("GET", path, undefined, 200, true);
+  const start = await stats();
+  const { id } = await a("POST", "/stories", story, 201);
+  await a(
+    "POST",
+    "/stories/" + id + "/comments",
+    { text: "نظر", parentId: null },
+    201,
+  );
+  await a("PUT", "/stories/" + id + "/vote", { choice: "BOY" });
+  const report = await a(
+    "POST",
+    "/reports",
+    { targetType: "story", targetId: id, reason: "spam" },
+    202,
+  );
+  assert.deepEqual(await stats(), {
+    ...start,
+    pending: start.pending + 1,
+    stories: start.stories + 1,
+    votes: start.votes + 1,
+    comments: start.comments + 1,
+  });
+  await a(
+    "PUT",
+    "/admin/reports/" + report.id,
+    { decision: "hide" },
+    200,
+    true,
+  );
+  assert.deepEqual(await stats(), { ...start, reviewed: start.reviewed + 1 });
+});
