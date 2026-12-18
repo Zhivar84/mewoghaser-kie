@@ -61,7 +61,7 @@ export function StoryCardPreview({
   detail,
 }: Props) {
   const { id, title, body, tag, timeAgo, initialVotes, comments } = story;
-  const key = "miyoghasr-kie:vote:" + id;
+  const key = "mewoghaser-kie:vote:" + id;
   const [selected, setSelected] = useState<VerdictKey | null>(null);
   const [pulse, setPulse] = useState(0);
   const [notice, setNotice] = useState("");

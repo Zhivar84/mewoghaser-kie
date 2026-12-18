@@ -5,7 +5,7 @@ import { Bookmark, PawPrint } from "@/components/CatIcons";
 import { StoryCardPreview, type StoryPreviewItem } from "./StoryCardPreview";
 import { SAMPLE_STORIES } from "./sampleStories";
 
-const savedKey = "miyoghasr-kie:saved";
+const savedKey = "mewoghaser-kie:saved";
 export function StoryFeed({
   detail,
   trending = false,

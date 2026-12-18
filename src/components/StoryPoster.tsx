@@ -162,7 +162,7 @@ export function StoryPoster({ data }: { data: PosterData }) {
       .then((blob) => {
         if (!active || !canvas.current) return;
         canvas.current.getContext("2d")!.drawImage(buffer, 0, 0);
-        const png = new File([blob], "miyoghasr-kie-" + data.id + ".png", {
+        const png = new File([blob], "mewoghaser-kie-" + data.id + ".png", {
           type: "image/png",
         });
         setFile(png);

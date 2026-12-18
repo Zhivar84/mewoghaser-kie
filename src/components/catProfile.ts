@@ -22,7 +22,7 @@ export const initialCat: CatProfile = {
   extras: [],
   avatar: false,
 };
-const key = "miyoghasr-kie:cat";
+const key = "mewoghaser-kie:cat";
 export function useCat() {
   const [cat, setCat] = useState(initialCat);
   useEffect(() => {

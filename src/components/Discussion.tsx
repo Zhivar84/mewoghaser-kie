@@ -18,7 +18,7 @@ export function Discussion({
   comments: string[];
 }) {
   const cat = useCat();
-  const key = "miyoghasr-kie:notes:" + id;
+  const key = "mewoghaser-kie:notes:" + id;
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
   const [reply, setReply] = useState<number | null>(null);
