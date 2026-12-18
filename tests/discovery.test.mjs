@@ -11,3 +11,13 @@ test("shuffle skips votes and avoids consecutive repeats when possible", () => {
   assert.deepEqual(remainingStories(["a", "b"], voted, "b"), ["b"]);
   assert.deepEqual(remainingStories(["a"], voted), []);
 });
+
+import { badges } from "../src/lib/discovery.ts";
+test("story labels need participation and a close split", () => {
+  assert.equal(badges([4, 4, 0], 0, 0).controversial, false);
+  assert.equal(badges([11, 9, 0], 0, 0).controversial, true);
+  assert.equal(badges([12, 8, 0], 0, 0).controversial, false);
+  assert.equal(badges([79, 1, 0], 0, 0).popular, true);
+  assert.equal(badges([0, 0, 0], 10, 9).popular, true);
+  assert.equal(badges([0, 0, 0], 10, 10).popular, false);
+});

@@ -1,4 +1,5 @@
 "use client";
+import { badges } from "@/lib/discovery";
 import { LiveDiscussion, ReportForm } from "./LiveDiscussion";
 import { likeKeyFor } from "./activity";
 
@@ -8,6 +9,7 @@ import { StoryPoster } from "./StoryPoster";
 import { VoteCat } from "./CatReaction";
 import { useState, useEffect } from "react";
 import {
+  Flame,
   ReportCat,
   HideCat,
   ReplyCat,
@@ -102,6 +104,11 @@ export function StoryCardPreview({
   const [notice, setNotice] = useState("");
   const [report, setReport] = useState(false);
   const { total, results } = previewPoll(initialVotes, selected);
+  const labels = badges(
+    Object.entries(initialVotes).map(([k, n]) => n + Number(k === selected)),
+    (story.initialLikes ?? 0) + Number(rating === 1),
+    (story.initialDislikes ?? 0) + Number(rating === -1),
+  );
   const url = "/stories/" + id;
   function hide(value: boolean) {
     onHide(value);
@@ -162,6 +169,28 @@ export function StoryCardPreview({
       <p role="status" className="text-sm">
         {notice}
       </p>
+      {(labels.popular || labels.controversial) && (
+        <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+          {labels.popular && (
+            <span
+              title="حداقل ۸۰ رأی یا ۱۰ لایک و لایک بیشتر از دیس‌لایک"
+              className="inline-flex items-center gap-1 bg-amber-100 text-amber-950 rounded-xl px-2 py-1"
+            >
+              <Crown size={22} />
+              محبوب
+            </span>
+          )}
+          {labels.controversial && (
+            <span
+              title="حداقل ۲۰ رأی با اختلاف نزدیک بین دو گزینهٔ اول"
+              className="inline-flex items-center gap-1 bg-rose-100 text-rose-950 rounded-xl px-2 py-1"
+            >
+              <Flame size={22} />
+              جنجالی
+            </span>
+          )}
+        </div>
+      )}
       <Heading className="mt-4 mb-2 [overflow-wrap:anywhere] font-bold leading-8 sm:text-lg">
         {detail || story.local ? (
           title

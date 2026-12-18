@@ -1,3 +1,4 @@
+import { notifications } from "./notifications.mts";
 import { activity } from "./activity.mts";
 import { metrics } from "./metrics.mts";
 import Fastify from "fastify";
@@ -177,12 +178,13 @@ export async function buildApp(db: DB, env: NodeJS.ProcessEnv = process.env) {
   app.get("/health/live", async () => ({ ok: true }));
   app.get("/health/ready", async () => {
     const [version] =
-      await db`SELECT 1 FROM migrations WHERE name='005_wardrobe.sql'`;
+      await db`SELECT 1 FROM migrations WHERE name='006_notifications.sql'`;
     if (!version)
       throw new ApiError(503, "NOT_READY", "پایگاه داده آماده نیست.");
     await db`SELECT 1 FROM posts,account_state,submissions LIMIT 0`;
     return { ok: true };
   });
+  notifications(app, db);
   activity(app, db);
   reads(app, db, config.SESSION_SECRET);
   writes(app, db);
