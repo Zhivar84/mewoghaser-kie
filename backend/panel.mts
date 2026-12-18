@@ -81,6 +81,7 @@ async function request(endpoint: string, body?: object) {
   return response.json();
 }
 panel.get("/panel/overview", async () => request("overview"));
+panel.get("/panel/traffic", async () => request("traffic"));
 panel.get("/panel/reports", async (req) => {
   const { cursor } = page.parse(req.query);
   return request(

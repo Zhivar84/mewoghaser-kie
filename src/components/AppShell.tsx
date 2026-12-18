@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { api, connected } from "@/lib/client";
 import { Inbox } from "./Inbox";
 import { Companion } from "./Companion";
 import { PixelCat } from "./PixelCat";
@@ -28,6 +30,22 @@ const NAV_ITEMS = [
 export function AppShell({ children }: { children: ReactNode }) {
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname().replace(/\/$/, "") || "/";
+  useEffect(() => {
+    if (!connected) return;
+    const count = () => {
+      if (document.visibilityState !== "visible") return;
+      document.removeEventListener("visibilitychange", count);
+      void api("visit", "POST").catch(() => undefined);
+    };
+    const timer = setTimeout(() => {
+      document.addEventListener("visibilitychange", count);
+      count();
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", count);
+    };
+  }, [pathname]);
   return (
     <>
       <header className="topbar">

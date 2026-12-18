@@ -1,3 +1,4 @@
+import { guardPost } from "./traffic.mts";
 import type { FastifyInstance } from "fastify";
 import type { DB, Tx } from "./db.mts";
 import { advance, progress, type Task } from "../src/lib/rewards.ts";
@@ -47,6 +48,13 @@ export function activity(app: FastifyInstance, db: DB) {
           ? editStory.parse(req.body)
           : editComment.parse(req.body);
       await withOwner(db, req, async (tx) => {
+        await guardPost(
+          tx,
+          req.owner,
+          "body" in data ? data.body : data.text,
+          "title" in data ? data.title : "",
+          id,
+        );
         // Edits can detach the public identity, never attach a former guest or anonymous post.
         const [updated] = await tx`UPDATE posts p SET
  title=${"title" in data ? data.title : null},body=${"body" in data ? data.body : data.text},

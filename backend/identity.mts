@@ -57,7 +57,11 @@ export function sessions(db: DB, secure: boolean) {
         return;
       }
     }
-    if (req.routeOptions.url === "/api/recover") return;
+    if (
+      req.routeOptions.url === "/api/recover" ||
+      req.routeOptions.url === "/api/visit"
+    )
+      return;
     if (token && !["GET", "HEAD"].includes(req.method)) {
       clear(res);
       throw sessionExpired();

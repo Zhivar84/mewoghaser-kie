@@ -57,6 +57,10 @@ async function request(path, decision) {
 let view = "reports",
   query = "";
 const sections = {
+  traffic: [
+    "آمار و رشد",
+    "روزها به وقت تهران هستن. هر حساب یا مهمان با بازدید صفحه، روزی یک بار در آمار فعال‌ها حساب می‌شه.",
+  ],
   reports: [
     "گزارش‌های باز",
     "قدیمی‌ترین گزارش اول نمایش داده می‌شه. مسدودسازی نویسنده گزارش رو نمی‌بنده.",
@@ -274,7 +278,8 @@ async function load(append = false, id, decision) {
     );
     const queue = byId("queue");
     if (!append) queue.replaceChildren();
-    queue.append(...page.items.map(card));
+    if (view === "traffic") queue.append(trafficChart(page.items));
+    else queue.append(...page.items.map(card));
     if (!queue.children.length)
       queue.append(
         element(
@@ -314,3 +319,105 @@ byId("gate").onsubmit = (event) => {
 };
 byId("reload").onclick = () => load();
 byId("more").onclick = () => load(true);
+
+let period = 7,
+  metric = "views";
+function trafficChart(items) {
+  const panel = element("article", "");
+  const today = items.at(-1);
+  const number = (n) => n.toLocaleString("fa-IR");
+  const fields = {
+    views: "بازدید",
+    users: "کاربر فعال",
+    spam: "ارسال متوقف‌شده",
+  };
+  const days = items
+    .filter((d) => d.available)
+    .map((d) => ({ ...d, spam: d.repeats + d.bursts + d.links }));
+  const summary = element("div", "");
+  summary.className = "summary";
+  for (const [key, label] of Object.entries(fields)) {
+    const card = element("div", label + " امروز");
+    card.prepend(element("strong", number(days.at(-1)[key])));
+    summary.append(card);
+  }
+  panel.append(summary);
+  const controls = element("div", "");
+  controls.className = "bar";
+  const graph = element("div", "");
+  graph.className = "graph";
+  const growth = element("p", "");
+  const render = () => {
+    controls.replaceChildren();
+    for (const [key, label] of Object.entries(fields)) {
+      const button = action(label, () => {
+        metric = key;
+        render();
+      });
+      button.setAttribute("aria-pressed", String(metric === key));
+      controls.append(button);
+    }
+    const range = element("select", "");
+    range.setAttribute("aria-label", "بازهٔ نمودار");
+    for (const n of [7, 30]) {
+      const option = element("option", number(n) + " روز");
+      option.value = String(n);
+      option.selected = n === period;
+      range.append(option);
+    }
+    range.onchange = () => {
+      period = Number(range.value);
+      render();
+    };
+    controls.append(range);
+    const rows = days.slice(-period);
+    const max = Math.max(1, ...rows.map((d) => d[metric]));
+    graph.replaceChildren();
+    for (const d of rows) {
+      const row = element("div", "");
+      const label = new Date(d.day + "T12:00:00Z").toLocaleDateString("fa-IR", {
+        month: "short",
+        day: "numeric",
+        timeZone: "Asia/Tehran",
+      });
+      const bar = element("progress", "");
+      bar.max = max;
+      bar.value = d[metric];
+      bar.setAttribute("aria-label", fields[metric] + " " + label);
+      row.append(element("span", label), bar, element("b", number(d[metric])));
+      graph.append(row);
+    }
+    const sum = (rows) => rows.reduce((n, d) => n + d[metric], 0);
+    const prev = sum(days.slice(-15, -8)),
+      last = sum(days.slice(-8, -1));
+    growth.textContent =
+      days.length < 16
+        ? "مقایسهٔ هفتگی بعد از دو هفتهٔ کامل نمایش داده می‌شه."
+        : fields[metric] +
+          " در هفت روز کامل اخیر نسبت به هفت روز قبل " +
+          (prev
+            ? ((last - prev) / prev).toLocaleString("fa-IR", {
+                style: "percent",
+                maximumFractionDigits: 1,
+                signDisplay: "exceptZero",
+              })
+            : "از صفر به " + number(last)) +
+          (metric === "users" ? " (مجموع تعداد فعال‌های روزانه)" : "");
+  };
+  render();
+  panel.append(
+    controls,
+    graph,
+    growth,
+    element("h3", "پیشگیری از اسپم امروز"),
+    element(
+      "p",
+      [
+        "متن تکراری " + number(today.repeats),
+        "ارسال سریع " + number(today.bursts),
+        "لینک زیاد " + number(today.links),
+      ].join(" · "),
+    ),
+  );
+  return panel;
+}

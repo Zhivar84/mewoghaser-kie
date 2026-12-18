@@ -1,3 +1,4 @@
+import { guardPost } from "./traffic.mts";
 import { notify } from "./notifications.mts";
 import { progress, rank, isOutfit, outfits } from "../src/lib/rewards.ts";
 import { award } from "./activity.mts";
@@ -60,6 +61,7 @@ export function writes(app: FastifyInstance, sql: DB) {
     const data = input.story.parse(req.body);
     const id = await withOwner(sql, req, (tx) =>
       submitOnce(tx, req, data, async () => {
+        await guardPost(tx, req.owner, data.body, data.title);
         const [story] = await tx`
       INSERT INTO posts(owner_id,profile_id,title,body,category,tags)
       VALUES (${req.owner},(SELECT owner_id FROM profiles WHERE owner_id=${req.owner} AND NOT COALESCE(${data.anonymous ?? null}::boolean,anonymous,false)),
@@ -153,6 +155,7 @@ export function writes(app: FastifyInstance, sql: DB) {
         req,
         { id, text, parentId, anonymous },
         async () => {
+          await guardPost(tx, req.owner, text);
           if (parentId) {
             const [parent] = await tx`UPDATE posts SET child_count=child_count+1
           WHERE id=${parentId} AND story_id=${id} AND parent_id IS NULL AND NOT hidden RETURNING id`;
