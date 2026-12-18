@@ -1,0 +1,161 @@
+.page {
+  max-width: 780px;
+  margin: auto;
+  line-height: 1.95;
+}
+.hero,
+.coffee {
+  border-radius: 26px;
+  padding: clamp(18px, 4vw, 32px);
+  border: 1px solid var(--border-warm);
+}
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: #472339;
+  background: linear-gradient(115deg, #ffad99, #ffe2ab);
+}
+:global(.dark) .hero {
+  background: linear-gradient(115deg, #67384f, #382938);
+  color: #fff1dc;
+}
+.hero h1 {
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 700;
+}
+.hero a,
+.method button,
+.coffee h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+}
+.hero a {
+  width: fit-content;
+  margin-top: 14px;
+  background: #fff8e8;
+  color: #512636;
+  padding: 8px 14px;
+  border-radius: 14px;
+  box-shadow: 0 3px #51263633;
+  font-size: 15px;
+}
+.hero a:hover,
+.method button:hover {
+  transform: translateY(-2px);
+}
+.navid {
+  width: 37%;
+  flex: none;
+}
+.coffee {
+  margin-top: 20px;
+  background: var(--bg-card);
+}
+.coffee h2 {
+  font-size: 20px;
+  line-height: 1.6;
+}
+.coffee p {
+  margin: 10px 0 18px;
+  font-size: 15px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.method {
+  border-radius: 16px;
+  border: 1px solid var(--border-warm);
+  padding: 12px;
+  background: var(--bg-soft);
+  font-weight: 700;
+  font-size: 14px;
+}
+.method > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.method button {
+  background: var(--bg-card);
+  color: var(--accent-primary);
+  border-radius: 12px;
+  padding: 7px 10px;
+  cursor: pointer;
+  font-size: 13px;
+  gap: 6px;
+}
+.method code {
+  display: block;
+  text-align: left;
+  font: 14px/1.6 monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+  margin-top: 10px;
+}
+.coffee small {
+  display: block;
+  margin-top: 15px;
+  color: var(--text-muted);
+}
+@media (max-width: 660px) {
+  .hero {
+    flex-direction: column-reverse;
+    gap: 4px;
+    text-align: center;
+    font-size: 14px;
+  }
+  .navid {
+    width: 165px;
+  }
+  .hero a {
+    margin-inline: auto;
+    font-size: 14px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .coffee h2 {
+    font-size: 17px;
+  }
+  .method {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eyes {
+    transform-origin: 50% 46%;
+    animation: blink 4s steps(1) infinite;
+  }
+  .steam {
+    animation: rise 1.8s steps(5) infinite;
+  }
+  .heart {
+    animation: float 2.4s steps(3) infinite alternate;
+  }
+}
+@keyframes blink {
+  94% {
+    transform: scaleY(0.25);
+  }
+  98% {
+    transform: none;
+  }
+}
+@keyframes rise {
+  to {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+@keyframes float {
+  to {
+    transform: translateY(-3px);
+  }
+}

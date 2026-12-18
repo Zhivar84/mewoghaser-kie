@@ -218,3 +218,17 @@ export const Crown = icon(
     <path fill={rose} stroke="none" d="M11 7h2v2h-2z" />
   </>,
 );
+
+export const SupportCat = icon(
+  "coffee-cat",
+  <>
+    <Kitten x={3} y={1} />
+    <path fill={cream} d="M15 12h6v5h-6z" />
+    <path fill={mint} d="M2 11h15v8h-2v2H4v-2H2z" />
+    <path
+      fill={rose}
+      stroke="none"
+      d="M6 14h2v1h2v-1h2v3h-1v1h-1v1H8v-1H7v-1H6z"
+    />
+  </>,
+);

@@ -25,32 +25,15 @@
 }
 @media (max-width: 1119px) {
   .pet {
-    width: 56px;
-    left: 8px;
-    bottom: calc(13px + env(safe-area-inset-bottom));
-  }
-  :global(.navigation):has(~ * .pet) {
-    padding-left: 70px;
-  }
-}
-@media (min-width: 721px) and (max-width: 1119px) {
-  .pet {
     position: static;
     width: 48px;
   }
+}
+@media (min-width: 721px) and (max-width: 1119px) {
   :global(.topbar):has(.pet) {
     position: sticky;
     top: 0;
     z-index: 10;
-  }
-  :global(.navigation):has(~ * .pet) {
-    padding-left: 0;
-  }
-}
-@media (max-width: 380px) {
-  :global(.navigation):has(~ * .pet) a {
-    padding-inline: 3px;
-    font-size: 11px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
