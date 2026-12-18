@@ -1,4 +1,5 @@
 "use client";
+import { CommunityRules } from "./CommunityRules";
 import { useId } from "react";
 
 export function readNickname(data: FormData) {
@@ -27,6 +28,7 @@ export function Nickname() {
         برای حفظ حریم خصوصی، یه اسم ساختگی انتخاب کن و از اسم واقعی خودت یا بقیه
         استفاده نکن. اگه خالی بذاری، «گربهٔ ناشناس» نشون داده می‌شه.
       </p>
+      <CommunityRules />
     </div>
   );
 }

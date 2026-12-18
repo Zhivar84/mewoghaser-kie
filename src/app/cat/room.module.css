@@ -134,3 +134,26 @@
     transition: none;
   }
 }
+
+.welcome {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 18px;
+  background: var(--bg-soft);
+  padding: 16px;
+  font-size: 14px;
+  line-height: 2;
+}
+.welcome button {
+  color: var(--accent-primary);
+  font-weight: 700;
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 14px;
+  padding: 8px 14px;
+  min-height: 44px;
+}

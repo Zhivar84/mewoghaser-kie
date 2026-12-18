@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { PwaRegister } from "@/components/PwaRegister";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { FirstVisit } from "@/components/FirstVisit";
 import "./globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         }
       >
         <ThemeProvider>
+          <FirstVisit />
           {!process.env.NEXT_PUBLIC_BASE_PATH && <PwaRegister />}
           <AppShell>{children}</AppShell>
         </ThemeProvider>
