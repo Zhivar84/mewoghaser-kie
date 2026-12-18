@@ -1,6 +1,9 @@
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const nextConfig = {
   reactStrictMode: true,
+  ...(process.env.EDGE_API === "1" && {
+    experimental: { cpus: 1, webpackMemoryOptimizations: true },
+  }),
   env: {
     NEXT_PUBLIC_CONNECTED: !basePath && (process.env.API_ORIGIN || process.env.EDGE_API === "1") ? "1" : "0",
   },

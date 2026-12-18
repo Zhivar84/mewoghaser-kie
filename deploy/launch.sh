@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 host=${1:-mewoghaser-kie.nonnoqteh.ir}
-for tool in docker curl openssl ss getent; do
+for tool in git docker curl openssl ss getent; do
   command -v "$tool" >/dev/null || { echo "Missing $tool"; exit 1; }
 done
 docker compose version
@@ -24,11 +24,16 @@ if [ -z "$(compose ps -q edge)" ] && ss -Hltn '( sport = :80 or sport = :443 )' 
   echo "Existing web server found. Use the reverse proxy instructions in docs/PRODUCTION.md."
   exit 1
 fi
+if [ -z "$(compose ps -q api)" ] && ss -Hltn 'sport = :3100' | grep -q .; then
+  echo "Port 3100 is already in use. No services were stopped."
+  exit 1
+fi
 chmod 755 deploy/init-db.sh
 chmod 644 deploy/Caddyfile deploy/backup.sh
 export RELEASE_TAG=$(git rev-parse --short=12 HEAD)
 compose build --pull web
-if [ -n "$(compose ps -q db)" ]; then
+if docker volume inspect mewoghaser_pgdata >/dev/null 2>&1; then
+  compose up -d --wait --wait-timeout 120 db
   compose run --rm --no-deps --entrypoint /bin/sh backup /backup.sh
 fi
 compose up -d --no-build --wait --wait-timeout 240
