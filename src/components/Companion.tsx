@@ -7,9 +7,9 @@ import { coats, useCat, type CatProfile } from "./catProfile";
 import styles from "./Companion.module.css";
 
 type Pose = "rest" | "walk" | "sleep" | "write" | "jump" | "love";
-const preference = "miyoghasr-kie:hide-companion";
+const preference = "mewoghaser-kie:hide-companion";
 export function celebrateVote() {
-  window.dispatchEvent(new Event("miyoghasr-kie:vote"));
+  window.dispatchEvent(new Event("mewoghaser-kie:vote"));
 }
 
 export function Mascot({
@@ -227,8 +227,8 @@ export function Companion() {
       ["keydown", activity],
       ["scroll", activity],
       ["input", type],
-      ["miyoghasr-kie:vote", vote],
-      ["miyoghasr-kie:pet", pet],
+      ["mewoghaser-kie:vote", vote],
+      ["mewoghaser-kie:pet", pet],
     ];
     listeners.forEach(([event, fn]) => window.addEventListener(event, fn));
     return () => {
@@ -264,7 +264,7 @@ export function Companion() {
           aria-label="نوازش گربهٔ همراه"
           className={styles.pet}
           data-pose={pose}
-          onClick={() => window.dispatchEvent(new Event("miyoghasr-kie:pet"))}
+          onClick={() => window.dispatchEvent(new Event("mewoghaser-kie:pet"))}
         >
           <Mascot cat={cat} key={beat} pose={pose} night={theme === "dark"} />
         </button>

@@ -1,4 +1,4 @@
-# میوقصر کیه
+# میوقصر کیه (mewoghaser-kie)
 
 یک وب‌اپلیکیشن ریسپانسیو و اپ‌مانند (Mobile-First & Desktop) برای روایت **ناشناس** داستان‌های عاشقانه و شکست‌های عشقی و **قضاوت ناشناس** آن‌ها توسط کاربران دیگر — **بدون نیاز به ثبت‌نام یا ورود**.
 
@@ -20,8 +20,8 @@
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/nonnoqteh/tobego.git miyoghasr-kie
-   cd miyoghasr-kie
+   git clone https://github.com/nonnoqteh/tobego.git mewoghaser-kie
+   cd mewoghaser-kie
    ```
 2. Check [`TASKS.md`](./TASKS.md) for the task division, feature breakdown, and Git workflow.
 

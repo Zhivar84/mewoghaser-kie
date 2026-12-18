@@ -3,9 +3,9 @@ export function readStored(storage: Storage, key: string) {
   const current = storage.getItem(key);
   if (current !== null) return current;
 
-  const legacy = key === "miyoghasr-kie:theme"
+  const legacy = key === "mewoghaser-kie:theme"
     ? "jtl-theme"
-    : key.replace(/^miyoghasr-kie:/, "tobego:");
+    : key.replace(/^mewoghaser-kie:/, "tobego:");
   const value = storage.getItem(legacy);
   if (value !== null && legacy !== key) {
     try {

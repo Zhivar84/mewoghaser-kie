@@ -143,7 +143,7 @@ export function VoteCat({ mood }: { mood: Mood }) {
 }
 
 export function CatReaction({ id }: { id: string }) {
-  const key = "miyoghasr-kie:reaction:" + id;
+  const key = "mewoghaser-kie:reaction:" + id;
   const [choice, choose] = useState<string | null>(null);
   useEffect(() => {
     try {
