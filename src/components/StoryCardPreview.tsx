@@ -23,9 +23,9 @@ interface VerdictOption {
 }
 
 const VERDICT_OPTIONS: VerdictOption[] = [
-  { key: "GIRL", label: "تقصیر دختره" },
-  { key: "BOY", label: "تقصیر پسره" },
-  { key: "BOTH", label: "تقصیر هردوشون" },
+  { key: "GIRL", label: "میوقصر دختره" },
+  { key: "BOY", label: "میوقصر پسره" },
+  { key: "BOTH", label: "میوقصر هردوشونن" },
   { key: "NOT_ENOUGH_INFO", label: "اطلاعات کافی نیست" },
   { key: "NO_OPINION", label: "نظر ندم" },
 ];
@@ -156,7 +156,7 @@ export function StoryCardPreview({
       <div className="poll-title">
         <PawPrint size={21} />
         <strong>
-          {selected ? "بقیه چی گفتن؟" : "به نظرت تقصیر کیه؟"}
+          {selected ? "بقیه چی گفتن؟" : "به نظرت میوقصر کیه؟"}
         </strong>
         {pulse > 0 && <span key={pulse} className="pixel-heart pop" />}
         <small aria-live="polite">{fa(total)} رأی</small>
