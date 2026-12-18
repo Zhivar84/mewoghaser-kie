@@ -1,7 +1,4 @@
 "use client";
-import { readStored } from "./readStored";
-import { celebrateVote } from "./Companion";
-import { useEffect, useState } from "react";
 import styles from "./Cats.module.css";
 
 const moods = {
@@ -139,47 +136,5 @@ export function VoteCat({ mood }: { mood: Mood }) {
         />
       )}
     </svg>
-  );
-}
-
-export function CatReaction({ id }: { id: string }) {
-  const key = "mewoghaser-kie:reaction:" + id;
-  const [choice, choose] = useState<string | null>(null);
-  useEffect(() => {
-    try {
-      choose(readStored(localStorage, key));
-    } catch {
-      /* In-memory reactions still work. */
-    }
-  }, [key]);
-  return (
-    <div
-      className={styles.reactions}
-      role="group"
-      aria-label="نظرت دربارهٔ حرف راوی"
-    >
-      <span>با حرف راوی...</span>
-      {(["agree", "disagree"] as const).map((mood) => (
-        <button
-          key={mood}
-          type="button"
-          aria-pressed={choice === mood}
-          onClick={() => {
-            const next = choice === mood ? null : mood;
-            choose(next);
-            if (next) celebrateVote();
-            try {
-              if (next) localStorage.setItem(key, next);
-              else localStorage.removeItem(key);
-            } catch {
-              /* Keep the current selection on screen. */
-            }
-          }}
-        >
-          <VoteCat mood={mood} />
-          {mood === "agree" ? "موافقم" : "مخالفم"}
-        </button>
-      ))}
-    </div>
   );
 }
