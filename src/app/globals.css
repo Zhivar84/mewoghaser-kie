@@ -387,6 +387,12 @@ select {
   gap: 8px;
   flex: 2 1 0;
 }
+@media (min-width: 761px) and (max-width: 900px) {
+  .story-nav > * {
+    font-size: 12px;
+    gap: 4px;
+  }
+}
 .story-nav .next {
   flex-direction: row-reverse;
 }
