@@ -11,9 +11,9 @@
 - [ ] انتخاب نهایی استک فنی (پیشنهاد: **Next.js (App Router) + TypeScript + Tailwind CSS** برای فرانت‌اند و API، به همراه **PostgreSQL / Supabase + Prisma** برای دیتابیس)
 - [ ] تنظیم فونت فارسی (مثل `Vazirmatn`)، جهت راست‌به‌چپ (`dir="rtl"`)، ESLint و Prettier
 - [ ] توافق روی گزینه‌های ثابت قضاوت:
-  1. `GIRL` — تقصیر دختره
-  2. `BOY` — تقصیر پسره
-  3. `BOTH` — تقصیر هردوشون
+  1. `GIRL` — میوقصر دختره
+  2. `BOY` — میوقصر پسره
+  3. `BOTH` — میوقصر هردوشونن
   4. `NOT_ENOUGH_INFO` — اطلاعات کافی نیست
   5. `NO_OPINION` — نظر ندم / رد کردن
 
