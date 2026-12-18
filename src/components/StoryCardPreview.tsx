@@ -4,7 +4,15 @@ import { celebrateVote } from "./Companion";
 import { StoryPoster } from "./StoryPoster";
 import { CatReaction, VoteCat } from "./CatReaction";
 import { useState, useEffect } from "react";
-import { Crown, Bookmark, ArrowLeft, PawPrint } from "@/components/CatIcons";
+import {
+  ReportCat,
+  HideCat,
+  ReplyCat,
+  Crown,
+  Bookmark,
+  ArrowLeft,
+  PawPrint,
+} from "@/components/CatIcons";
 
 type VerdictKey = "GIRL" | "BOY" | "BOTH" | "NOT_ENOUGH_INFO" | "NO_OPINION";
 
@@ -90,7 +98,8 @@ export function StoryCardPreview({
         className="flex items-center justify-between text-sm py-4"
       >
         داستان پنهان شد.
-        <button className="underline" onClick={() => hide(false)}>
+        <button className="cat-secondary" onClick={() => hide(false)}>
+          <ReplyCat size={28} />
           برگردوندن
         </button>
       </div>
@@ -188,14 +197,15 @@ export function StoryCardPreview({
         <button
           className="report"
           aria-expanded={report}
+          aria-controls={"report-" + id}
           onClick={() => setReport(!report)}
         >
-          گزارش
+          <ReportCat size={36} /> گزارش
         </button>
         {next &&
           (detail ? (
             <Link href={"/stories/" + next}>
-              داستان بعدی <ArrowLeft size={26} />
+              <ArrowLeft size={36} /> داستان بعدی
             </Link>
           ) : (
             <button
@@ -206,18 +216,17 @@ export function StoryCardPreview({
                 target?.scrollIntoView({ block: "start" });
               }}
             >
-              داستان بعدی <ArrowLeft size={26} />
+              <ArrowLeft size={36} /> داستان بعدی
             </button>
           ))}
-        {report && (
-          <div className="w-full py-3 leading-7">
-            ارسال گزارش هنوز فعال نیست. می‌تونی داستان رو فقط توی این تب پنهان
-            کنی.{" "}
-            <button className="underline" onClick={() => hide(true)}>
-              پنهان کردن
-            </button>
-          </div>
-        )}
+        <div id={"report-" + id} hidden={!report} className="report-panel">
+          ارسال گزارش هنوز فعال نیست. می‌تونی داستان رو فقط توی این تب پنهان
+          کنی.{" "}
+          <button className="cat-secondary" onClick={() => hide(true)}>
+            <HideCat size={30} />
+            پنهان کردن
+          </button>
+        </div>
       </footer>
     </article>
   );

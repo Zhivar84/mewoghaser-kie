@@ -253,8 +253,7 @@ select {
 }
 .filters button[aria-pressed="true"],
 .cat-meta > button[aria-pressed="true"],
-.cat-meta > button:hover,
-.actions > button:hover {
+.cat-meta > button:hover {
   color: var(--accent-primary);
   background: var(--bg-soft);
 }
@@ -373,24 +372,84 @@ select {
 }
 .actions {
   flex-wrap: wrap;
-  border-top: 1px solid var(--border-warm);
+  border-top: 1px dashed var(--border-warm);
   margin-top: 18px;
-  padding-top: 8px;
-  color: var(--text-muted);
+  padding-top: 16px;
   font-size: 13px;
 }
-.actions > button,
-.actions > a {
-  min-height: 42px;
-  padding-inline: 5px;
-  border-radius: 10px;
-  font-size: 13px;
-  gap: 5px;
+.actions .notes-toggle {
+  --tone: #7e60c5;
+}
+.actions .report {
+  --tone: #e85869;
 }
 .actions .next,
 .actions > a {
-  margin-right: auto;
-  font-weight: bold;
+  --tone: #20a489;
+}
+.actions > :is(button, a) {
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: 56px;
+  padding: 6px 2px;
+  font-weight: 600;
+  color: var(--text-main);
+  border: 1px solid color-mix(in srgb, var(--tone) 38%, var(--bg-card));
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--tone) 11%, var(--bg-card));
+  box-shadow: 0 2px color-mix(in srgb, var(--tone) 28%, var(--bg-card));
+}
+.actions > :is(button, a):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--tone) 22%, var(--bg-card));
+  border-color: var(--tone);
+}
+.actions > :is(button, a):active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.actions > button[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 1px var(--tone);
+}
+.cat-secondary,
+.notes .send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+.cat-secondary {
+  background: var(--bg-soft);
+  color: var(--text-main);
+  border: 1px solid var(--border-warm);
+}
+.report-panel {
+  width: 100%;
+  margin-top: 8px;
+  line-height: 2;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+}
+.report-panel .cat-secondary {
+  background: var(--bg-card);
+  margin-inline-start: 5px;
+}
+@media (max-width: 540px) {
+  .actions > :is(button, a) {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    min-height: 76px;
+  }
+  .notes form > div:last-child {
+    flex-wrap: wrap;
+  }
+  .notes .send {
+    width: 100%;
+  }
 }
 .notes {
   width: 100%;
