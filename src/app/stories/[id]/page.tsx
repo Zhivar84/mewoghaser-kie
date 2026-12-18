@@ -1,5 +1,5 @@
 import { ArrowRight } from "@/components/CatIcons";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { notFound } from "next/navigation";
 import { StoryFeed } from "@/components/StoryFeed";
 import { SAMPLE_STORIES } from "@/components/sampleStories";

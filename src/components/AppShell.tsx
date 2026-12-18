@@ -2,7 +2,7 @@
 
 import { Companion } from "./Companion";
 import { PixelCat } from "./PixelCat";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { usePathname } from "next/navigation";
 import {
   PawPrint,
@@ -24,7 +24,7 @@ const NAV_ITEMS = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { theme, toggleTheme } = useTheme();
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/\/$/, "") || "/";
   return (
     <>
       <header className="topbar">

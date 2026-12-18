@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { ArrowRight, PenLine } from "@/components/CatIcons";
 import { StoryForm } from "./StoryForm";
 

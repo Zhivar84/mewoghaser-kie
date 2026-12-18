@@ -40,7 +40,7 @@ export interface StoryPreviewItem {
   comments: string[];
 }
 
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { PixelCat } from "./PixelCat";
 import { Discussion } from "./Discussion";
 

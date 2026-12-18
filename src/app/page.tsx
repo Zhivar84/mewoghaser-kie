@@ -1,5 +1,5 @@
 import { StoryFeed } from "@/components/StoryFeed";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { PenLine } from "@/components/CatIcons";
 
 export default function HomePage() {
