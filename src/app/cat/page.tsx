@@ -1,4 +1,5 @@
 "use client";
+import { Rewards } from "@/components/Rewards";
 import { limits } from "@/lib/stories";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -46,13 +47,6 @@ export default function Room() {
   }
   return (
     <>
-      {!destination && saved.profileId && (
-        <Activity
-          key={saved.profileId}
-          owner={saved.profileId}
-          name={saved.name}
-        />
-      )}
       <div
         className={styles.room}
         id="customize"
@@ -213,6 +207,20 @@ export default function Room() {
           </p>
         </section>
       </div>
+      {!destination && saved.profileId && (
+        <>
+          <Activity
+            key={saved.profileId}
+            owner={saved.profileId}
+            name={saved.name}
+          />
+          <Rewards
+            full
+            owner={saved.profileId}
+            key={"medals" + saved.profileId}
+          />
+        </>
+      )}
     </>
   );
 }

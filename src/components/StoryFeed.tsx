@@ -1,9 +1,14 @@
 "use client";
+import { reward } from "@/components/rewardEvents";
+import { Rewards } from "@/components/Rewards";
 import { readStored } from "./readStored";
 import { useEffect, useState } from "react";
 import { Bookmark, PawPrint } from "@/components/CatIcons";
 import type { StoryPreviewItem } from "./storyPreview";
-import { voteTotal } from "@/lib/stories";
+import { voteKey } from "./activity";
+import { PixelCat } from "./PixelCat";
+import { searchable, remainingStories } from "@/lib/discovery";
+import { voteTotal, VERDICT_OPTIONS, type VerdictKey } from "@/lib/stories";
 import { StoryCardPreview } from "./StoryCardPreview";
 import { readStories } from "./localStories";
 import { authorName, useCat } from "./catProfile";
@@ -23,6 +28,58 @@ export function StoryFeed({
   const [filter, setFilter] = useState("");
   const [onlySaved, setOnlySaved] = useState(false);
   const [notice, setNotice] = useState("");
+  const [query, setQuery] = useState("");
+  const [last, setLast] = useState<string>();
+  const [votes, setVotes] = useState<Record<string, VerdictKey>>({});
+  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    function sync() {
+      const next: Record<string, VerdictKey> = {};
+      const skipped = new Set<string>();
+      try {
+        for (const { id } of [...local, ...SAMPLE_STORIES]) {
+          const choice = readStored(localStorage, voteKey(id, cat.profileId));
+          const valid = VERDICT_OPTIONS.find((v) => v.key === choice);
+          if (valid) next[id] = valid.key;
+          if (sessionStorage.getItem("hidden:" + id) === "yes") skipped.add(id);
+        }
+      } catch {
+        setNotice("ذخیره‌سازی در این مرورگر در دسترس نیست.");
+      }
+      setVotes(next);
+      setHidden(skipped);
+    }
+    function changed(e: StorageEvent) {
+      if (!e.key || e.key.startsWith("mewoghaser-kie:vote:")) sync();
+    }
+    sync();
+    window.addEventListener("storage", changed);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      window.removeEventListener("storage", changed);
+      window.removeEventListener("pageshow", sync);
+    };
+  }, [local, cat.profileId]);
+  function vote(id: string, choice: VerdictKey) {
+    setVotes((prev) => ({ ...prev, [id]: choice }));
+    try {
+      localStorage.setItem(voteKey(id, cat.profileId), choice);
+      reward(cat.profileId, "vote");
+    } catch {
+      setNotice("رأی فقط در این صفحه می‌مونه.");
+    }
+  }
+  function hide(id: string, value: boolean) {
+    const next = new Set(hidden);
+    if (value) next.add(id);
+    else next.delete(id);
+    setHidden(next);
+    try {
+      sessionStorage.setItem("hidden:" + id, value ? "yes" : "no");
+    } catch {
+      setNotice("تغییر فقط در این صفحه اعمال شد.");
+    }
+  }
   useEffect(() => {
     function read() {
       try {
@@ -60,6 +117,7 @@ export function StoryFeed({
     setSaved(ids);
     try {
       localStorage.setItem(savedKey, JSON.stringify(ids));
+      if (ids.includes(id)) reward(cat.profileId, "save");
     } catch {
       setNotice("تغییرات فقط تا وقتی این صفحه بازه می‌مونن.");
     }
@@ -74,46 +132,113 @@ export function StoryFeed({
           }
         : story,
   );
+  const term = searchable(query);
   const list = stories.filter(
     (s) =>
-      (!filter || s.tag === filter) && (!onlySaved || saved.includes(s.id)),
+      (!term ||
+        (!hidden.has(s.id) &&
+          [s.title, s.body, s.tag].some((field) =>
+            searchable(field).includes(term),
+          ))) &&
+      (!filter || s.tag === filter) &&
+      (!onlySaved || saved.includes(s.id)),
   );
   if (trending)
     list.sort((a, b) => voteTotal(b.initialVotes) - voteTotal(a.initialVotes));
+  const visible = list.filter((s) => !hidden.has(s.id)).map((s) => s.id);
+  const voted = new Set(Object.keys(votes));
+  const done = visible.filter((id) => voted.has(id)).length;
+  const pool = remainingStories(visible, voted, last);
+  function surprise() {
+    const id = pool[Math.floor(Math.random() * pool.length)];
+    const target = document.getElementById(id);
+    if (!target) return;
+    setLast(id);
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
   return (
     <>
       {!detail && (
-        <div className="filters">
-          <label>
-            <PawPrint size={21} />
-            <select
-              aria-label="موضوع داستان"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
+        <>
+          {!trending && cat.profileId && (
+            <Rewards key={cat.profileId} owner={cat.profileId} />
+          )}
+          <input
+            className="story-search"
+            type="search"
+            aria-label="جست‌وجوی داستان"
+            placeholder="جست‌وجو در عنوان، متن یا موضوع داستان…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <div className="filters">
+            <label>
+              <PawPrint size={21} />
+              <select
+                aria-label="موضوع داستان"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              >
+                <option value="">همه موضوع‌ها</option>
+                {Array.from(new Set(stories.map((s) => s.tag))).map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </label>
+            <button
+              aria-pressed={onlySaved}
+              onClick={() => setOnlySaved(!onlySaved)}
             >
-              <option value="">همه موضوع‌ها</option>
-              {Array.from(new Set(stories.map((s) => s.tag))).map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
-          </label>
-          <button
-            aria-pressed={onlySaved}
-            onClick={() => setOnlySaved(!onlySaved)}
-          >
-            <Bookmark size={26} />
-            ذخیره‌ها ({saved.length.toLocaleString("fa-IR")})
-          </button>
-        </div>
+              <Bookmark size={26} />
+              ذخیره‌ها ({saved.length.toLocaleString("fa-IR")})
+            </button>
+          </div>
+          {!!visible.length && (
+            <section className="story-quest" aria-label="پیشرفت رأی‌ها">
+              <PixelCat seed="quest" size={40} happy={!pool.length} />
+              <div className="grow">
+                <strong aria-live="polite">
+                  {pool.length
+                    ? "به " +
+                      done.toLocaleString("fa-IR") +
+                      " از " +
+                      visible.length.toLocaleString("fa-IR") +
+                      " داستان رأی دادی"
+                    : "به همهٔ این داستان‌ها رأی دادی!"}
+                </strong>
+                <div className="quest-track">
+                  <span
+                    style={{ width: (100 * done) / visible.length + "%" }}
+                  />
+                </div>
+              </div>
+              {!!pool.length && (
+                <button onClick={surprise}>
+                  <PawPrint size={20} />
+                  پیشی برام انتخاب کن
+                </button>
+              )}
+            </section>
+          )}
+        </>
       )}
       {notice && <p role="status">{notice}</p>}
       <div className="grid gap-5">
         {list.length === 0 && (
           <div className="text-center py-8">
-            اینجا هنوز داستانی نیست.{" "}
+            {term
+              ? "داستانی با این عبارت پیدا نشد."
+              : "اینجا هنوز داستانی نیست."}{" "}
             <button
               className="underline"
               onClick={() => {
+                setQuery("");
                 setFilter("");
                 setOnlySaved(false);
               }}
@@ -126,6 +251,11 @@ export function StoryFeed({
           detail && story.id !== detail ? null : (
             <StoryCardPreview
               key={story.id}
+              owner={cat.profileId}
+              selected={votes[story.id] ?? null}
+              hidden={hidden.has(story.id)}
+              onVote={(choice) => vote(story.id, choice)}
+              onHide={(value) => hide(story.id, value)}
               story={story}
               detail={!!detail}
               saved={saved.includes(story.id)}

@@ -142,3 +142,30 @@
     }
   }
 }
+.speech:not(:empty) {
+  position: fixed;
+  z-index: 20;
+  bottom: 102px;
+  left: 16px;
+  pointer-events: none;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.8;
+  color: var(--text-main);
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 16px 16px 16px 3px;
+  padding: 8px 14px;
+  box-shadow: 0 3px 0 var(--border-warm);
+  max-width: calc(100vw - 32px);
+}
+.speech:empty {
+  position: absolute;
+}
+@media (max-width: 1119px) {
+  .speech:not(:empty) {
+    bottom: auto;
+    top: 72px;
+    border-radius: 3px 16px 16px;
+  }
+}

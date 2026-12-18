@@ -672,3 +672,39 @@ select {
     padding-block: 4px;
   }
 }
+
+.story-search,.story-quest{
+  width:100%;
+  border-radius:16px;
+  background:var(--bg-card);
+  border:1px solid var(--border-warm);
+  margin-bottom:12px;
+  padding:12px 14px;
+  font-size:14px;
+}
+.story-search:focus-visible,.story:focus-visible{outline:2px solid var(--accent-primary);outline-offset:3px}
+.story-quest,.vote-feedback,.story-quest button{display:flex;align-items:center;gap:10px;font-size:13px}
+.story-quest{
+  background:linear-gradient(115deg,var(--bg-card),var(--bg-soft));
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.story-quest button{
+  justify-content:center;
+  background:#a72d47;
+  box-shadow:0 3px #74223b;
+  color:white;
+  border-radius:12px;
+  font-weight:700;
+  padding:10px 14px;
+}
+.story-quest button:active{translate:0 2px;box-shadow:none}
+.quest-track{height:7px;border-radius:4px;overflow:hidden;background:var(--border-warm);margin-top:7px}
+.quest-track span{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--accent-primary) 0 9px,transparent 9px 11px)}
+.vote-feedback{margin-top:12px;color:var(--accent-primary);font-weight:600}
+@media(max-width:520px){.story-quest button{width:100%}.story-search{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){
+ .quest-track span{transition:width .4s steps(10)}
+ .vote-feedback svg{animation:stamp-paw .36s steps(4)}
+ @keyframes stamp-paw{from{transform:translateY(-8px) rotate(25deg) scale(1.4)}to{transform:none}}
+}

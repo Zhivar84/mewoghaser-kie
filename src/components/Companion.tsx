@@ -8,9 +8,16 @@ import styles from "./Companion.module.css";
 
 type Pose = "rest" | "walk" | "sleep" | "write" | "jump" | "love";
 const preference = "mewoghaser-kie:hide-companion";
-export function celebrateVote() {
-  window.dispatchEvent(new Event("mewoghaser-kie:vote"));
-}
+import { reactionEvent, type Reaction } from "./rewardEvents";
+const reactions: Record<Reaction, [Pose, string]> = {
+  vote: ["jump", "میو! رأیت ثبت شد."],
+  save: ["rest", "گذاشتمش توی ذخیره‌ها!"],
+  like: ["love", "یه قلب از طرف تو!"],
+  dislike: ["rest", "میو، سلیقه‌ها فرق دارن."],
+  comment: ["write", "صدات به جمع رسید!"],
+  story: ["love", "قصه‌گو شدی!"],
+  complete: ["jump", "آفرین! مأموریت امروز تموم شد!"],
+};
 
 export function Mascot({
   pose,
@@ -158,6 +165,7 @@ export function Companion() {
   const { theme } = useTheme();
   const [hidden, setHidden] = useState(false);
   const [pose, setPose] = useState<Pose>("rest");
+  const [speech, say] = useState("");
   const [beat, setBeat] = useState(0);
   useEffect(() => {
     try {
@@ -175,7 +183,8 @@ export function Companion() {
       idle = window.setTimeout(() => setPose("sleep"), 22000);
       if (!busy) setPose("rest");
     }
-    function play(value: Pose, duration: number) {
+    function play(value: Pose, duration: number, message = "") {
+      say(message);
       clearTimeout(action);
       busy = true;
       wake();
@@ -183,11 +192,13 @@ export function Companion() {
       if (value !== "write") setBeat((n) => n + 1);
       action = window.setTimeout(() => {
         busy = false;
+        say("");
         setPose("rest");
       }, duration);
     }
-    function vote() {
-      play("jump", 850);
+    function react(event: Event) {
+      const response = reactions[(event as CustomEvent<Reaction>).detail];
+      if (response) play(response[0], 2500, response[1]);
     }
     function pet() {
       play("love", 1450);
@@ -227,7 +238,7 @@ export function Companion() {
       ["keydown", activity],
       ["scroll", activity],
       ["input", type],
-      ["mewoghaser-kie:vote", vote],
+      [reactionEvent, react],
       ["mewoghaser-kie:pet", pet],
     ];
     listeners.forEach(([event, fn]) => window.addEventListener(event, fn));
@@ -247,6 +258,7 @@ export function Companion() {
         title={label}
         aria-pressed={!hidden}
         onClick={() => {
+          say("");
           setHidden(!hidden);
           setPose("rest");
           try {
@@ -258,6 +270,11 @@ export function Companion() {
       >
         <PawPrint size={21} />
       </button>
+      {!hidden && (
+        <span role="status" className={styles.speech}>
+          {speech}
+        </span>
+      )}
       {!hidden && (
         <button
           title={cat.name || "پیشی من"}

@@ -1,0 +1,101 @@
+.box {
+  scroll-margin-top: 100px;
+  border: 1px solid var(--border-warm);
+  border-radius: 20px;
+  padding: 14px;
+  margin-bottom: 16px;
+  background: linear-gradient(125deg, var(--bg-soft), var(--bg-card));
+  font-size: 13px;
+}
+.line,
+.line span,
+.tasks,
+.tasks li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.line {
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 14px;
+}
+.line a {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding-block: 6px;
+}
+.box p {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 7px;
+  line-height: 1.9;
+}
+.tasks {
+  margin-top: 10px;
+}
+.tasks li {
+  background: var(--bg-card);
+  border: 1px dashed var(--border-warm);
+  padding: 4px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.tasks + .line {
+  margin: 18px 0 12px;
+  border-top: 1px dashed var(--border-warm);
+  padding-top: 16px;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.shelf li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 16px;
+  padding: 12px 2px;
+}
+.shelf li div {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  background: var(--bg-soft);
+  border-radius: 50%;
+  box-shadow: 0 3px var(--border-warm);
+  margin-bottom: 5px;
+  filter: grayscale(1);
+}
+.shelf li[data-done="true"] div {
+  background: #ffdf92;
+  box-shadow: 0 3px #c78446;
+  filter: none;
+  color: #683547;
+}
+.shelf span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.shelf li[data-done="true"] span,
+.tasks li[data-done="true"] {
+  color: var(--accent-primary);
+  border-color: currentColor;
+  border-style: solid;
+  font-weight: bold;
+}
+.shelf li[data-done="true"] span {
+  border: none;
+}
+@media (max-width: 420px) {
+  .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

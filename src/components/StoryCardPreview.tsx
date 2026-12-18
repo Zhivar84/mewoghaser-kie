@@ -1,8 +1,7 @@
 "use client";
-import { likeKeyFor, voteKey } from "./activity";
-import { useCat } from "./catProfile";
-import { readStored } from "./readStored";
-import { celebrateVote } from "./Companion";
+import { likeKeyFor } from "./activity";
+
+import { reward } from "@/components/rewardEvents";
 
 import { StoryPoster } from "./StoryPoster";
 import { VoteCat } from "./CatReaction";
@@ -18,7 +17,7 @@ import {
   PawPrint,
 } from "@/components/CatIcons";
 
-import { previewPoll, VERDICT_OPTIONS, type VerdictKey } from "@/lib/stories";
+import { previewPoll, type VerdictKey } from "@/lib/stories";
 import type { StoryPreviewItem } from "./storyPreview";
 import Link from "@/components/AppLink";
 import { PixelCat } from "./PixelCat";
@@ -26,6 +25,11 @@ import { Discussion } from "./Discussion";
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
 type Props = {
+  owner?: string;
+  selected: VerdictKey | null;
+  hidden: boolean;
+  onVote: (choice: VerdictKey) => void;
+  onHide: (hidden: boolean) => void;
   story: StoryPreviewItem;
   saved: boolean;
   toggle: () => void;
@@ -34,7 +38,12 @@ type Props = {
   detail: boolean;
 };
 export function StoryCardPreview({
+  owner,
   story,
+  selected,
+  hidden,
+  onVote,
+  onHide,
   saved,
   toggle,
   previous,
@@ -42,8 +51,7 @@ export function StoryCardPreview({
   detail,
 }: Props) {
   const { id, title, body, tag, timeAgo, initialVotes, comments } = story;
-  const cat = useCat();
-  const key = voteKey(id, cat.profileId);
+
   const likeKey = likeKeyFor(id);
   const [rating, setRating] = useState<1 | 0 | -1>(0);
   useEffect(() => {
@@ -69,38 +77,24 @@ export function StoryCardPreview({
   function rateStory(value: 1 | -1) {
     const updated = rating === value ? 0 : value;
     setRating(updated);
-    if (updated) celebrateVote();
+
     try {
       if (updated) localStorage.setItem(likeKey, String(updated));
       else localStorage.removeItem(likeKey);
+      if (updated) reward(owner, updated === 1 ? "like" : "dislike");
     } catch {
       setNotice("واکنشت فقط در این صفحه می‌مونه.");
     }
   }
-  const [selected, setSelected] = useState<VerdictKey | null>(null);
+
   const [pulse, setPulse] = useState(0);
   const [notice, setNotice] = useState("");
   const [report, setReport] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  useEffect(() => {
-    try {
-      const vote = readStored(localStorage, key);
-      setSelected(VERDICT_OPTIONS.find((v) => v.key === vote)?.key ?? null);
-      setHidden(sessionStorage.getItem("hidden:" + id) === "yes");
-    } catch {
-      setNotice("ذخیره‌سازی در مرورگر در دسترس نیست.");
-    }
-  }, [key, id]);
   const { total, results } = previewPoll(initialVotes, selected);
   const url = "/stories/" + id;
   function hide(value: boolean) {
-    setHidden(value);
+    onHide(value);
     setReport(false);
-    try {
-      sessionStorage.setItem("hidden:" + id, value ? "yes" : "no");
-    } catch {
-      setNotice("تغییر فقط در این صفحه اعمال شد.");
-    }
   }
   const Heading = detail ? "h1" : "h2";
   if (hidden)
@@ -182,13 +176,7 @@ export function StoryCardPreview({
               onClick={() => {
                 if (selected === choice) return;
                 setPulse((p) => p + 1);
-                setSelected(choice);
-                celebrateVote();
-                try {
-                  localStorage.setItem(key, choice);
-                } catch {
-                  setNotice("رأی فقط در این صفحه می‌مونه.");
-                }
+                onVote(choice);
               }}
             >
               {selected && (
@@ -201,6 +189,18 @@ export function StoryCardPreview({
             </button>
           );
         })}
+      </div>
+      <div role="status">
+        {selected && (
+          <div className="vote-feedback" key={selected}>
+            <PawPrint size={21} />
+            {total === 1
+              ? "اولین رأی این داستان رو تو دادی!"
+              : initialVotes[selected]
+                ? fa(initialVotes[selected]) + " نفر دیگه هم مثل تو رأی دادن."
+                : "اولین نفری هستی که این گزینه رو انتخاب کرده!"}
+          </div>
+        )}
       </div>
       <footer className="actions">
         {([1, -1] as const).map((value) => {
