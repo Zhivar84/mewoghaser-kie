@@ -1,7 +1,7 @@
 "use client";
 import { likeKeyFor } from "./activity";
 
-import { celebrateVote } from "./Companion";
+import { reward } from "@/components/rewardEvents";
 
 import { StoryPoster } from "./StoryPoster";
 import { VoteCat } from "./CatReaction";
@@ -25,6 +25,7 @@ import { Discussion } from "./Discussion";
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
 type Props = {
+  owner?: string;
   selected: VerdictKey | null;
   hidden: boolean;
   onVote: (choice: VerdictKey) => void;
@@ -37,6 +38,7 @@ type Props = {
   detail: boolean;
 };
 export function StoryCardPreview({
+  owner,
   story,
   selected,
   hidden,
@@ -75,10 +77,11 @@ export function StoryCardPreview({
   function rateStory(value: 1 | -1) {
     const updated = rating === value ? 0 : value;
     setRating(updated);
-    if (updated) celebrateVote();
+
     try {
       if (updated) localStorage.setItem(likeKey, String(updated));
       else localStorage.removeItem(likeKey);
+      if (updated) reward(owner, updated === 1 ? "like" : "dislike");
     } catch {
       setNotice("واکنشت فقط در این صفحه می‌مونه.");
     }
@@ -174,7 +177,6 @@ export function StoryCardPreview({
                 if (selected === choice) return;
                 setPulse((p) => p + 1);
                 onVote(choice);
-                celebrateVote();
               }}
             >
               {selected && (

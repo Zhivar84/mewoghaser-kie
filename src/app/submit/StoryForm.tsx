@@ -1,4 +1,5 @@
 "use client";
+import { reward } from "@/components/rewardEvents";
 import { Byline } from "@/components/Byline";
 
 import Link from "@/components/AppLink";
@@ -50,6 +51,7 @@ export function StoryForm() {
           anonymous,
         });
         setStatus("sent");
+        reward(cat.profileId, "story");
         return;
       }
       const problem = await submitStory({
@@ -58,6 +60,7 @@ export function StoryForm() {
       });
       if (!problem) {
         setStatus("sent");
+        reward(cat.profileId, "story");
         return;
       }
       setError(problem);

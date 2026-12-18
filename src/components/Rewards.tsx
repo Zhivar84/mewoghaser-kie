@@ -1,0 +1,129 @@
+"use client";
+import { useEffect, useState } from "react";
+import { tasks, goal, type Task, type Progress } from "@/lib/rewards";
+import { loadRewards, reactionEvent, rewardsKey } from "./rewardEvents";
+import { readActivity } from "./activity";
+import {
+  Bookmark,
+  Crown,
+  Flame,
+  MessageCircle,
+  PawPrint,
+  PenLine,
+  CheckCircle,
+} from "./CatIcons";
+import Link from "./AppLink";
+import styles from "./Rewards.module.css";
+
+const fa = (n: number) => n.toLocaleString("fa-IR");
+export function Rewards({
+  owner,
+  full = false,
+}: {
+  owner: string;
+  full?: boolean;
+}) {
+  const [state, setState] = useState<Progress>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let timer: number;
+    function sync() {
+      clearTimeout(timer);
+      const midnight = new Date();
+      midnight.setHours(24, 0, 0, 0);
+      timer = window.setTimeout(
+        sync,
+        Math.max(100, midnight.getTime() - Date.now() + 50),
+      );
+      try {
+        const next = loadRewards(owner);
+        if (full) {
+          // Historical records have no timestamp. Award medals without guessing the day.
+          const activity = readActivity(owner);
+          const previous: Task[] = [];
+          if (activity.stories.length) previous.push("story");
+          if (activity.comments.length) previous.push("comment");
+          if (activity.votes.length) previous.push("vote");
+          if (previous.some((t) => !next.earned.includes(t))) {
+            next.earned = [...new Set([...next.earned, ...previous])];
+            localStorage.setItem(rewardsKey(owner), JSON.stringify(next));
+          }
+        }
+        setState(next);
+        setFailed(false);
+      } catch {
+        setFailed(true);
+      }
+    }
+    sync();
+    const events = [reactionEvent, "pageshow", "focus", "storage"];
+    events.forEach((e) => window.addEventListener(e, sync));
+    return () => {
+      clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, sync));
+    };
+  }, [owner, full]);
+  if (failed)
+    return <p role="status">دسترسی به مدال‌ها در این مرورگر ممکن نیست.</p>;
+  if (!state) return null;
+  const { today, earned, days } = state;
+  const done = today.length >= goal;
+  const medals = [
+    [PawPrint, "داور کوچولو", "اولین رأی", earned.includes("vote")],
+    [Bookmark, "کلکسیونر", "ذخیرهٔ داستان", earned.includes("save")],
+    [MessageCircle, "خوش‌صحبت", "اولین نظر", earned.includes("comment")],
+    [PenLine, "قصه‌گو", "اولین داستان", earned.includes("story")],
+    [Crown, "پیشی طلایی", "یک روز موفق", days >= 1],
+    [Flame, "پیشی پیگیر", "سه روز موفق", days >= 3],
+  ] as const;
+  return (
+    <section id="medals" className={styles.box} aria-label="مأموریت روزانه">
+      <div className={styles.line}>
+        <span aria-live="polite">
+          {done ? <Crown size={26} /> : <PawPrint size={24} />}
+          {done
+            ? "مأموریت امروز کامل شد!"
+            : "مأموریت امروز · " + fa(today.length) + " از " + fa(goal)}
+        </span>
+        {!full && <Link href="/cat#medals">مدال‌هام</Link>}
+      </div>
+      <p>
+        {done
+          ? "فردا یه مأموریت تازه داری."
+          : "تا نیمه‌شب دو کار متفاوت از این فهرست انجام بده."}
+      </p>
+      <ul className={styles.tasks}>
+        {(Object.keys(tasks) as Task[]).map((t) => (
+          <li key={t} data-done={today.includes(t)}>
+            {today.includes(t) && <CheckCircle size={18} label="انجام شد" />}
+            {tasks[t]}
+          </li>
+        ))}
+      </ul>
+      {full && (
+        <>
+          <div className={styles.line}>
+            <h2>
+              مدال‌های من · {fa(medals.filter((m) => m[3]).length)} از{" "}
+              {fa(medals.length)}
+            </h2>
+            <small>{fa(days)} روز موفق</small>
+          </div>
+          <ul className={styles.shelf}>
+            {medals.map(([Icon, name, hint, won]) => (
+              <li key={name} data-done={won}>
+                <div>
+                  <Icon size={34} />
+                </div>
+                <b>{name}</b>
+                <small>{hint}</small>
+                <span>{won ? "گرفتی!" : "قفل"}</span>
+              </li>
+            ))}
+          </ul>
+          <p>مدال‌ها و روزهای موفق فقط در همین مرورگر می‌مونن.</p>
+        </>
+      )}
+    </section>
+  );
+}

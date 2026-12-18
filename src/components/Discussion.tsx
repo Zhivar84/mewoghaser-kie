@@ -8,7 +8,8 @@ import { PixelCat } from "./PixelCat";
 
 import { VoteCat } from "./CatReaction";
 import { authorName, useCat } from "./catProfile";
-import { Mascot, celebrateVote } from "./Companion";
+import { reward } from "@/components/rewardEvents";
+import { Mascot } from "./Companion";
 type Rating = 1 | -1;
 import { notesKey, readNotes, type Note } from "./activity";
 export function Discussion({
@@ -50,11 +51,11 @@ export function Discussion({
     if (next[i] === rating) delete next[i];
     else {
       next[i] = rating;
-      celebrateVote();
     }
     setRatings(next);
     try {
       sessionStorage.setItem(key + ":ratings", JSON.stringify(next));
+      if (next[i]) reward(cat.profileId, rating === 1 ? "like" : "dislike");
     } catch {
       setTemporary(true);
     }
@@ -203,6 +204,7 @@ export function Discussion({
             setReply(null);
             try {
               sessionStorage.setItem(key, JSON.stringify(updated));
+              reward(cat.profileId, "comment");
             } catch {
               setTemporary(true);
             }

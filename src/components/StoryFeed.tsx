@@ -1,4 +1,6 @@
 "use client";
+import { reward } from "@/components/rewardEvents";
+import { Rewards } from "@/components/Rewards";
 import { readStored } from "./readStored";
 import { useEffect, useState } from "react";
 import { Bookmark, PawPrint } from "@/components/CatIcons";
@@ -62,6 +64,7 @@ export function StoryFeed({
     setVotes((prev) => ({ ...prev, [id]: choice }));
     try {
       localStorage.setItem(voteKey(id, cat.profileId), choice);
+      reward(cat.profileId, "vote");
     } catch {
       setNotice("رأی فقط در این صفحه می‌مونه.");
     }
@@ -114,6 +117,7 @@ export function StoryFeed({
     setSaved(ids);
     try {
       localStorage.setItem(savedKey, JSON.stringify(ids));
+      if (ids.includes(id)) reward(cat.profileId, "save");
     } catch {
       setNotice("تغییرات فقط تا وقتی این صفحه بازه می‌مونن.");
     }
@@ -162,6 +166,9 @@ export function StoryFeed({
     <>
       {!detail && (
         <>
+          {!trending && cat.profileId && (
+            <Rewards key={cat.profileId} owner={cat.profileId} />
+          )}
           <input
             className="story-search"
             type="search"
@@ -244,6 +251,7 @@ export function StoryFeed({
           detail && story.id !== detail ? null : (
             <StoryCardPreview
               key={story.id}
+              owner={cat.profileId}
               selected={votes[story.id] ?? null}
               hidden={hidden.has(story.id)}
               onVote={(choice) => vote(story.id, choice)}
