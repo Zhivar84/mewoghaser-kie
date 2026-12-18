@@ -1,3 +1,4 @@
+import { progress, rank, isOutfit, outfits } from "../src/lib/rewards.ts";
 import { award } from "./activity.mts";
 import { withOwner } from "./identity.mts";
 import { submitOnce } from "./submissions.mts";
@@ -33,6 +34,17 @@ export function writes(app: FastifyInstance, sql: DB) {
   app.put("/api/me/profile", async (req) => {
     const p = input.profile.parse(req.body);
     return withOwner(sql, req, async (tx) => {
+      const outfit = p.extras.find(isOutfit);
+      if (outfit) {
+        const [row] =
+          await tx`SELECT state FROM cat_progress WHERE owner_id=${req.owner}`;
+        if (rank(progress(row?.state)).level < outfits.indexOf(outfit) + 2)
+          throw new input.ApiError(
+            403,
+            "OUTFIT_LOCKED",
+            "هنوز به سطح این لباس نرسیدی.",
+          );
+      }
       const [profile] = await tx<Profile[]>`
       INSERT INTO profiles(owner_id,nickname,coat,extras,avatar,anonymous)
       VALUES (${req.owner},${p.nickname},${p.coat},${p.extras},${p.avatar},${p.anonymous ?? null})

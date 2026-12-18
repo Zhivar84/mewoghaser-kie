@@ -1,5 +1,7 @@
 "use client";
 import { connected, problem } from "@/lib/client";
+import { Wardrobe } from "./Wardrobe";
+import { isOutfit, type Progress } from "@/lib/rewards";
 import { Account } from "./Account";
 import { LiveActivity } from "./LiveActivity";
 import { Rewards } from "@/components/Rewards";
@@ -20,6 +22,7 @@ import { Activity } from "./Activity";
 import styles from "./room.module.css";
 
 export default function Room() {
+  const [progress, setProgress] = useState<Progress>();
   const saved = useCat();
   const [destination, setDestination] = useState<string | null>(null);
   useEffect(() => {
@@ -46,7 +49,9 @@ export default function Room() {
   }
   function wear(item: string) {
     const other = item === "کلاه" ? "تاج" : item === "تاج" ? "کلاه" : "";
-    const next = cat.extras.filter((x) => x !== item && x !== other);
+    const next = cat.extras.filter(
+      (x) => x !== item && x !== other && !(isOutfit(item) && isOutfit(x)),
+    );
     change({ extras: cat.extras.includes(item) ? next : [...next, item] });
   }
   return (
@@ -116,6 +121,16 @@ export default function Room() {
           >
             {hits > 0 && hits.toLocaleString("fa-IR") + " بار پرید!"}
           </p>
+          {!destination && progress && (connected || saved.profileId) && (
+            <Wardrobe
+              state={progress}
+              cat={cat}
+              wear={(item) => {
+                wear(item);
+                play("love");
+              }}
+            />
+          )}
           <CommunityRules expanded={!!destination} />
         </section>
         <section>
@@ -222,7 +237,7 @@ export default function Room() {
       {!destination && connected && (
         <>
           <LiveActivity />
-          <Rewards owner="current" full />
+          <Rewards owner="current" full onProgress={setProgress} />
         </>
       )}
       {connected && (
@@ -236,6 +251,7 @@ export default function Room() {
             name={saved.name}
           />
           <Rewards
+            onProgress={setProgress}
             full
             owner={saved.profileId}
             key={"medals" + saved.profileId}

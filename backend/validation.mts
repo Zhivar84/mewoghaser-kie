@@ -1,3 +1,4 @@
+import { isOutfit, outfits } from "../src/lib/rewards.ts";
 import { z } from "zod";
 import { categories, limits, VERDICT_OPTIONS } from "../src/lib/stories.ts";
 
@@ -25,8 +26,9 @@ const plain = (max: number) =>
 const required = (max: number) => plain(max).refine((s) => s.length > 0);
 const unique = (values: string[]) => new Set(values).size === values.length;
 const extras = z
-  .array(z.enum(["پاپیون", "عینک", "تاج", "کلاه"]))
+  .array(z.enum(["پاپیون", "عینک", "تاج", "کلاه", ...outfits]))
   .max(4)
+  .refine((items) => items.filter(isOutfit).length <= 1)
   .refine(unique)
   .refine((a) => !(a.includes("تاج") && a.includes("کلاه")));
 export const profile = z.strictObject({

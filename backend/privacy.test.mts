@@ -439,3 +439,23 @@ test("daily progress follows recovery, counts distinct activities once and is er
   await b("DELETE", "/me", { confirm: "DELETE" }, 204);
   assert.equal((await b("GET", "/me/progress")).days, 0);
 });
+
+test("outfits require server-earned XP and only one can be equipped", async () => {
+  const a = user();
+  const save = (extras: string[], status = 200) =>
+    a("PUT", "/me/profile", { ...profile, extras }, status);
+  await save(["شال نعناعی"], 403);
+  const { id } = await a("POST", "/stories", story, 201);
+  await save(["شال نعناعی", "عینک"]);
+  await save(["ملوان"], 403);
+  await a("PUT", "/stories/" + id + "/saved", { saved: true });
+  await save(["ملوان", "شال نعناعی"], 422);
+  await save(["ملوان", "تاج", "عینک", "پاپیون"]);
+  assert.deepEqual((await a("GET", "/me")).profile.extras, [
+    "ملوان",
+    "تاج",
+    "عینک",
+    "پاپیون",
+  ]);
+  await save([]);
+});

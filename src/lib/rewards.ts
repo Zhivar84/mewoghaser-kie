@@ -39,3 +39,25 @@ export function advance(state: Progress, task: Task): Progress {
     days: state.days + Number(today.length === goal),
   };
 }
+
+// Derive XP from permanent achievements, including pre-wardrobe profiles.
+export const outfits = [
+  "شال نعناعی",
+  "ملوان",
+  "توت‌فرنگی",
+  "شنل کیهانی",
+] as const;
+export type Outfit = (typeof outfits)[number];
+export function isOutfit(value: string): value is Outfit {
+  return outfits.some((item) => item === value);
+}
+export function threshold(level: number) {
+  return level <= 1 ? 0 : 10 + (level - 2) * 30;
+}
+export function rank(state: Progress) {
+  const xp = state.earned.length * 10 + state.days * 20;
+  const level = xp < 10 ? 1 : 2 + Math.floor((xp - 10) / 30);
+  const start = threshold(level),
+    next = threshold(level + 1);
+  return { xp, level, start, next };
+}
