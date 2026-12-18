@@ -208,15 +208,15 @@ export function StoryCardPreview({
           <nav className="story-nav" aria-label="جابه‌جایی بین داستان‌ها">
             {[
               {
-                direction: "previous",
-                targetId: previous,
-                label: "داستان قبلی",
-                Icon: ArrowRight,
-              },
-              {
                 direction: "next",
                 targetId: next,
                 label: "داستان بعدی",
+                Icon: ArrowRight,
+              },
+              {
+                direction: "previous",
+                targetId: previous,
+                label: "داستان قبلی",
                 Icon: ArrowLeft,
               },
             ].map(({ direction, targetId, label, Icon }) => {

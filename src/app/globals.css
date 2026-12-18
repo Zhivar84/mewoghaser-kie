@@ -384,32 +384,21 @@ select {
 .story-nav {
   --tone: #20a489;
   display: flex;
+  justify-content: space-between;
   gap: 8px;
-  flex: 2 1 0;
+  flex-basis: 100%;
 }
-@media (min-width: 761px) and (max-width: 900px) {
-  .story-nav > * {
-    font-size: 12px;
-    gap: 4px;
-  }
+.actions .story-nav > :is(button, a) {
+  flex: 1 1 0;
+  max-width: 180px;
 }
-.story-nav .next {
+.story-nav .previous {
   flex-direction: row-reverse;
 }
-@media (max-width: 760px) {
-  .actions .story-nav {
-    flex-basis: 100%;
-    font-size: 12px;
-  }
+@media (max-width: 540px) {
   .story-nav > * {
     gap: 4px;
-    font-size: inherit;
-  }
-}
-@media (max-width: 390px) {
-  .actions:has(.story-nav) > button {
-    flex: 1 1 0;
-    flex-direction: column;
+    font-size: 12px;
   }
 }
 :is(.actions, .story-nav) > :is(button, a) {
