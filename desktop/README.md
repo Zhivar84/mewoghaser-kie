@@ -1,6 +1,6 @@
 # پنل یک‌کلیکی میوقصر کیه برای ویندوز
 
-[دانلود MewoPanel.exe برای ویندوز ۶۴ بیتی](https://github.com/nonnoqteh/mewoghaser-kie/releases/download/panel-v1.0.0/MewoPanel.exe) · [اطلاعات انتشار و SHA-256](https://github.com/nonnoqteh/mewoghaser-kie/releases/tag/panel-v1.0.0)
+[دانلود MewoPanel.exe برای ویندوز ۶۴ بیتی](https://raw.githubusercontent.com/nonnoqteh/mewoghaser-kie/491602441cb19dd95c1aa658a85ed5892afab855/MewoPanel.exe) · [اطلاعات انتشار و SHA-256](https://github.com/nonnoqteh/mewoghaser-kie/releases/tag/panel-v1.0.0)
 
 برنامه را روی دستگاه شخصی و حساب ویندوزی که دیگران به آن دسترسی ندارند نگه دارید. فایل امضای دیجیتال ویندوز ندارد. اصالت منبع و هش فایل را پیش از اجرا بررسی کنید. برای استفادهٔ روزانه فایل را در یک مسیر ثابت بگذارید و به نوار وظیفه سنجاق کنید.
 
