@@ -1,15 +1,20 @@
 "use client";
 import { readStored } from "./readStored";
-import { Nickname, readNickname } from "@/components/Nickname";
+import { Byline } from "@/components/Byline";
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, X, ReplyCat, Send } from "@/components/CatIcons";
 import { PixelCat } from "./PixelCat";
 
 import { VoteCat } from "./CatReaction";
-import { useCat } from "./catProfile";
+import { authorName, useCat } from "./catProfile";
 import { Mascot, celebrateVote } from "./Companion";
 type Rating = 1 | -1;
-type Note = { nickname?: string; text: string; parent: number | null };
+type Note = {
+  profileId?: string;
+  nickname?: string;
+  text: string;
+  parent: number | null;
+};
 export function Discussion({
   id,
   comments,
@@ -81,7 +86,7 @@ export function Discussion({
   function renderNote(note: Note, i: number) {
     return (
       <div key={i} className="flex items-start gap-2 my-3">
-        {cat.avatar && i >= comments.length ? (
+        {cat.avatar && note.profileId && note.profileId === cat.profileId ? (
           <span className="w-10 shrink-0">
             <Mascot cat={cat} pose="rest" />
           </span>
@@ -91,7 +96,7 @@ export function Discussion({
         <div className="min-w-0 grow">
           <span className="text-xs font-bold">
             <bdi className="[overflow-wrap:anywhere]">
-              {note.nickname || "گربهٔ ناشناس"}
+              {authorName(cat, note.profileId, note.nickname)}
             </bdi>
             {i >= comments.length && (
               <span className="mr-2 font-normal">(شما)</span>
@@ -168,10 +173,9 @@ export function Discussion({
           onSubmit={(e) => {
             e.preventDefault();
             if (!draft.trim()) return;
-            const nickname = readNickname(new FormData(e.currentTarget));
             const updated = [
               ...notes,
-              { nickname, text: draft.trim(), parent: reply },
+              { profileId: cat.profileId, text: draft.trim(), parent: reply },
             ];
             setNotes(updated);
             setDraft("");
@@ -195,7 +199,7 @@ export function Discussion({
               </button>
             </div>
           )}
-          <Nickname />
+          <Byline cat={cat} />
           <textarea
             ref={input}
             value={draft}
@@ -203,13 +207,13 @@ export function Discussion({
             maxLength={600}
             rows={2}
             placeholder="تو چی فکر می‌کنی؟"
-            aria-label="نظر ناشناس"
+            aria-label="متن نظر"
           />
           <div className="flex items-center justify-between gap-2">
             <small>
               {temporary
                 ? "تغییرات فقط تا بارگذاری مجدد می‌مونن."
-                : "پیش‌نمایش · نظر و واکنش‌ها فقط توی همین تب دیده می‌شن."}
+                : "نظرها فقط توی همین تب می‌مونن."}
             </small>
             <button className="send" disabled={!draft.trim()}>
               <Send size={26} /> {reply === null ? "ثبت نظر" : "ثبت پاسخ"}

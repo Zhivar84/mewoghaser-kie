@@ -11,6 +11,7 @@ export const coats = [
 ] as const;
 export const extras = ["پاپیون", "عینک", "تاج", "کلاه"] as const;
 export type CatProfile = {
+  profileId?: string;
   name: string;
   coat: number;
   extras: string[];
@@ -40,6 +41,8 @@ export function useCat() {
           Array.isArray(value.extras)
         )
           setCat({
+            profileId:
+              typeof value.profileId === "string" ? value.profileId : undefined,
             name: value.name.slice(0, 20),
             coat: value.coat,
             extras: extras.filter((x) => value.extras.includes(x)),
@@ -50,9 +53,11 @@ export function useCat() {
       }
     }
     read();
+    window.addEventListener("pageshow", read);
     window.addEventListener("storage", read);
     window.addEventListener(key, read);
     return () => {
+      window.removeEventListener("pageshow", read);
       window.removeEventListener("storage", read);
       window.removeEventListener(key, read);
     };
@@ -60,6 +65,17 @@ export function useCat() {
   return cat;
 }
 export function saveCat(cat: CatProfile) {
-  localStorage.setItem(key, JSON.stringify(cat));
+  const profileId = cat.profileId ?? crypto.randomUUID();
+  localStorage.setItem(key, JSON.stringify({ ...cat, profileId }));
   window.dispatchEvent(new Event(key));
+}
+
+// A guest post must not acquire an identity when a profile is created later.
+export function authorName(
+  cat: CatProfile,
+  profileId?: string,
+  fallback?: string,
+) {
+  const name = profileId && profileId === cat.profileId ? cat.name : fallback;
+  return name?.trim() || "گربهٔ ناشناس";
 }

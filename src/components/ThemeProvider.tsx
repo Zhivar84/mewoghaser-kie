@@ -25,9 +25,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    const stored = readStored(localStorage, "mewoghaser-kie:theme") as Theme | null;
+    let stored: Theme | null = null;
+    try {
+      stored = readStored(localStorage, "mewoghaser-kie:theme") as Theme | null;
+    } catch {
+      // Use the system theme when storage is blocked.
+    }
     const prefersDark = window.matchMedia(
-      "(prefers-color-scheme: dark)"
+      "(prefers-color-scheme: dark)",
     ).matches;
     const initial: Theme = stored ?? (prefersDark ? "dark" : "light");
     setTheme(initial);
@@ -37,7 +42,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const toggleTheme = () => {
     setTheme((prev) => {
       const next: Theme = prev === "light" ? "dark" : "light";
-      localStorage.setItem("mewoghaser-kie:theme", next);
+      try {
+        localStorage.setItem("mewoghaser-kie:theme", next);
+      } catch {
+        // The current page can still switch themes.
+      }
       document.documentElement.classList.toggle("dark", next === "dark");
       return next;
     });

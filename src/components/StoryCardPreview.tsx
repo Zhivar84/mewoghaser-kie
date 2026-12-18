@@ -32,6 +32,8 @@ const VERDICT_OPTIONS: VerdictOption[] = [
 ];
 
 export interface StoryPreviewItem {
+  profileId?: string;
+  local?: boolean;
   nickname?: string;
   id: string;
   tag: string;
@@ -145,7 +147,7 @@ export function StoryCardPreview({
     );
   return (
     <article
-      className="story rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)]"
+      className="story [&>p]:whitespace-pre-wrap [&>p]:[overflow-wrap:anywhere] rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)]"
       tabIndex={-1}
       id={id}
     >
@@ -159,29 +161,37 @@ export function StoryCardPreview({
             {timeAgo} · {tag}
           </div>
         </div>
-        <button onClick={toggle} aria-pressed={saved} aria-label="ذخیره داستان">
-          <Bookmark size={26} />
-        </button>
-        <StoryPoster
-          data={{
-            id,
-            title,
-            body,
-            tag,
-            results: selected
-              ? VERDICT_OPTIONS.map(({ key, label }) => ({
-                  label,
-                  percent: Math.round((100 * votes[key]) / total),
-                }))
-              : [],
-          }}
-        />
+        {!story.local && (
+          <>
+            <button
+              onClick={toggle}
+              aria-pressed={saved}
+              aria-label="ذخیره داستان"
+            >
+              <Bookmark size={26} />
+            </button>
+            <StoryPoster
+              data={{
+                id,
+                title,
+                body,
+                tag,
+                results: selected
+                  ? VERDICT_OPTIONS.map(({ key, label }) => ({
+                      label,
+                      percent: Math.round((100 * votes[key]) / total),
+                    }))
+                  : [],
+              }}
+            />
+          </>
+        )}
       </div>
       <p role="status" className="text-sm">
         {notice}
       </p>
-      <Heading className="mt-4 mb-2 font-bold leading-8 sm:text-lg">
-        {detail ? (
+      <Heading className="mt-4 mb-2 [overflow-wrap:anywhere] font-bold leading-8 sm:text-lg">
+        {detail || story.local ? (
           title
         ) : (
           <Link className="hover:underline" href={url}>
@@ -198,7 +208,7 @@ export function StoryCardPreview({
       </div>
       <div className={"choices" + (selected ? " results" : "")}>
         {VERDICT_OPTIONS.map(({ key: choice, label }) => {
-          const percent = Math.round((votes[choice] * 100) / total);
+          const percent = total ? Math.round((votes[choice] * 100) / total) : 0;
           return (
             <button
               key={choice}

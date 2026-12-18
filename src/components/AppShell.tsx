@@ -18,7 +18,7 @@ import { useTheme } from "./ThemeProvider";
 
 const NAV_ITEMS = [
   { href: "/", label: "داستان‌ها", icon: Home },
-  { href: "/submit", label: "روایت ناشناس", icon: PenLine, primary: true },
+  { href: "/submit", label: "نوشتن داستان", icon: PenLine, primary: true },
   { href: "/trending", label: "داغ‌ترین‌ها", icon: Flame },
   { href: "/cat", label: "پیشی من", icon: PawPrint },
   { href: "/support", label: "پشتیبانی", icon: SupportCat },
