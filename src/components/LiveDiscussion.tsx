@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import type { StoryComment, Reactions, Reaction } from "@/lib/api";
 import { limits } from "@/lib/stories";
 import { api, problem } from "@/lib/client";
@@ -65,9 +65,20 @@ export function LiveDiscussion({
   added: () => void;
 }) {
   const [open, toggle] = useState(false);
+  const anchor = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (
+      location.hash === "#discussion" &&
+      location.pathname.replace(/\/$/, "").endsWith("/stories/" + id)
+    ) {
+      toggle(true);
+      anchor.current?.scrollIntoView({ block: "center" });
+    }
+  }, [id]);
   return (
     <>
       <button
+        ref={anchor}
         className="notes-toggle"
         aria-expanded={open}
         onClick={() => toggle(!open)}

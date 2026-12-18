@@ -1,3 +1,4 @@
+import { notify } from "./notifications.mts";
 import { progress, rank, isOutfit, outfits } from "../src/lib/rewards.ts";
 import { award } from "./activity.mts";
 import { withOwner } from "./identity.mts";
@@ -110,7 +111,12 @@ export function writes(app: FastifyInstance, sql: DB) {
           await tx`INSERT INTO reactions VALUES (${id},${req.owner},${reaction})
             ON CONFLICT (post_id,owner_id) DO UPDATE SET reaction=excluded.reaction`;
         }
-        if (reaction === "like") await award(tx, req.owner, "like");
+        if (reaction === "like") {
+          await award(tx, req.owner, "like");
+          await notify(tx, req.owner, "like", id, id);
+        } else if (old?.reaction === "like") {
+          await tx`DELETE FROM notifications WHERE actor=${req.owner} AND post_id=${id} AND kind='like'`;
+        }
         const change = (key: Reaction) =>
           Number(reaction === key) - Number(old?.reaction === key);
         const [row] =
@@ -157,6 +163,13 @@ export function writes(app: FastifyInstance, sql: DB) {
             await tx`INSERT INTO posts(owner_id,profile_id,body,story_id,parent_id)
           VALUES (${req.owner},(SELECT owner_id FROM profiles WHERE owner_id=${req.owner} AND NOT COALESCE(${anonymous ?? null}::boolean,anonymous,false)),
             ${text},${id},${parentId}) RETURNING id`;
+          await notify(
+            tx,
+            req.owner,
+            parentId ? "reply" : "comment",
+            created.id,
+            parentId ?? id,
+          );
           await award(tx, req.owner, "comment");
           return created.id as string;
         },

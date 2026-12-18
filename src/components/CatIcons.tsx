@@ -232,3 +232,12 @@ export const SupportCat = icon(
     />
   </>,
 );
+export const AlertCat = icon(
+  "cat-bell",
+  <>
+    <Kitten x={3} y={2} fur={cream} />
+    <path fill={gold} d="M12 18v-5h1v-2h2V9h3v2h2v2h1v5h2v2H10v-2z" />
+    <path fill={rose} d="M15 20h3v2h-3z" />
+    <path stroke="none" fill={cream} d="M14 13h2v3h-2z" />
+  </>,
+);

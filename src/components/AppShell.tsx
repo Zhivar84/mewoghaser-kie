@@ -1,5 +1,6 @@
 "use client";
 
+import { Inbox } from "./Inbox";
 import { Companion } from "./Companion";
 import { PixelCat } from "./PixelCat";
 import Link from "@/components/AppLink";
@@ -31,7 +32,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     <>
       <header className="topbar">
         <div className="mx-auto flex max-w-[896px] items-center justify-between px-4 py-3">
-          <Link href="/" className="flex items-center gap-1 whitespace-nowrap text-lg font-bold min-[1120px]:text-2xl">
+          <Link
+            href="/"
+            className="flex items-center gap-1 whitespace-nowrap max-[380px]:text-sm max-[380px]:[&>svg]:hidden min-[801px]:max-[960px]:[&>svg]:hidden text-lg font-bold min-[1120px]:text-2xl"
+          >
             <PixelCat happy size={40} />
             میوقصر کیه
           </Link>
@@ -48,6 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="flex items-center gap-1">
+            <Inbox />
             <Companion />
             <button
               onClick={toggleTheme}

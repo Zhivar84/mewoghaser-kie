@@ -459,3 +459,43 @@ test("outfits require server-earned XP and only one can be equipped", async () =
   ]);
   await save([]);
 });
+
+test("private notifications exclude self, duplicate and removed activity", async () => {
+  const a = user(),
+    b = user(),
+    c = user();
+  const { id } = await a("POST", "/stories", story, 201);
+  const path = "/stories/" + id;
+  const inbox = "/me/notifications";
+  await a("POST", path + "/comments", root, 201);
+  const note = await b(
+    "POST",
+    path + "/comments",
+    { ...root, anonymous: true },
+    201,
+  );
+  await c("POST", path + "/comments", { text: "پاسخ", parentId: note.id }, 201);
+  await c("PUT", "/comments/" + note.id + "/reaction", { reaction: "like" });
+  assert.deepEqual(
+    (await b("GET", inbox)).items.map((n: { kind: string }) => n.kind),
+    ["like", "reply"],
+  );
+  for (let i = 0; i < 2; i++)
+    await b("PUT", path + "/reaction", { reaction: "like" });
+  const { items } = await a("GET", inbox);
+  assert.deepEqual(
+    items.map((n: { kind: string }) => n.kind),
+    ["like", "comment"],
+  );
+  assert.equal(items[1].actor, undefined);
+  const ids = [items[1].id];
+  await b("PUT", inbox + "/read", { ids }, 204);
+  assert.equal((await a("GET", inbox)).items[1].seen, false);
+  await a("PUT", inbox + "/read", { ids }, 204);
+  assert.equal((await a("GET", inbox)).items[1].seen, true);
+  await b("PUT", path + "/reaction", { reaction: null });
+  assert.equal((await a("GET", inbox)).items.length, 1);
+  await b("DELETE", "/comments/" + note.id, undefined, 204);
+  assert.equal((await a("GET", inbox)).items.length, 0);
+  assert.equal((await b("GET", inbox)).items.length, 0);
+});
