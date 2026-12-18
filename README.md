@@ -5,9 +5,9 @@
 ## ایده اصلی (Core Concept)
 - **بدون ثبت‌نام و کاملاً ناشناس:** کاربران بدون ساخت اکانت و بدون ذکر نام، داستان خودشان را می‌نویسند.
 - **قضاوت جمعی:** سایر کاربران (باز هم بدون نام و ثبت‌نام) داستان را می‌خوانند و رأی می‌دهند که مقصر کیست:
-  - تقصیر دختره
-  - تقصیر پسره
-  - تقصیر هردوشون
+  - میوقصر دختره
+  - میوقصر پسره
+  - میوقصر هردوشونن
   - اطلاعات کافی نیست
   - نظری ندارم / رد کردن
 - **نمایش نتایج زنده:** پس از ثبت رأی، درصد آرای جامعه و نظرات ناشناس نمایش داده می‌شود.
@@ -20,7 +20,7 @@
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/nonnoqteh/tobego.git mewoghaser-kie
+   git clone https://github.com/nonnoqteh/mewoghaser-kie.git
    cd mewoghaser-kie
    ```
 2. Check [`TASKS.md`](./TASKS.md) for the task division, feature breakdown, and Git workflow.
@@ -32,7 +32,7 @@
 
 ## GitHub Pages
 
-[پیش‌نمایش عمومی میوقصر کیه](https://nonnoqteh.github.io/tobego/)
+[پیش‌نمایش عمومی میوقصر کیه](https://nonnoqteh.github.io/mewoghaser-kie/)
 
 نسخهٔ نمایشی از شاخهٔ `gh-pages` منتشر می‌شود. رأی و نظر محلی‌اند و ارسال داستان روی این نسخه غیرفعال است.
 
