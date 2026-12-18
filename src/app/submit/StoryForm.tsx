@@ -1,7 +1,7 @@
 "use client";
 import { Nickname, readNickname } from "@/components/Nickname";
 
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { useState, type FormEvent } from "react";
 import { CheckCircle, Send, ShieldCheck } from "@/components/CatIcons";
 import { submitStory } from "./submitStory";
