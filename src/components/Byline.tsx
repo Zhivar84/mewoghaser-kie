@@ -5,7 +5,7 @@ export function Byline({ cat }: { cat: CatProfile }) {
   return (
     <div className="text-sm font-normal">
       <p className="leading-7" aria-live="polite">
-        نام نویسنده‌ات{" "}
+        به نام{" "}
         <bdi className="font-bold text-[var(--accent-primary)]">
           {authorName(cat, cat.profileId)}
         </bdi>

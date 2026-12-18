@@ -109,7 +109,7 @@ export function StoryCardPreview({
     );
   return (
     <article
-      className="story rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)]"
+      className="story [&>p]:whitespace-pre-wrap [&>p]:[overflow-wrap:anywhere] rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)]"
       tabIndex={-1}
       id={id}
     >
@@ -161,9 +161,7 @@ export function StoryCardPreview({
           </Link>
         )}
       </Heading>
-      <p className="text-[15px] leading-8 whitespace-pre-wrap [overflow-wrap:anywhere]">
-        {body}
-      </p>
+      <p className="text-[15px] leading-8">{body}</p>
       <CatReaction id={id} />
       <div className="poll-title">
         <PawPrint size={21} />
