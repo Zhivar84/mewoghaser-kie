@@ -4,7 +4,7 @@
   "private": true,
   "description": "یک وب‌اپلیکیشن ریسپانسیو و اپ‌مانند برای روایت و قضاوت ناشناس داستان‌های عاشقانه",
   "scripts": {
-    "build:pages": "NEXT_PUBLIC_BASE_PATH=/miyoghasr-kie next build && touch out/.nojekyll",
+    "build:pages": "NEXT_PUBLIC_BASE_PATH=/$(basename $(git remote get-url origin) .git) next build && touch out/.nojekyll",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
