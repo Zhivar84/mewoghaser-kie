@@ -1,4 +1,5 @@
 "use client";
+import { outfits } from "@/lib/rewards";
 import { limits } from "@/lib/stories";
 import { readStored } from "./readStored";
 import { api, connected } from "@/lib/client";
@@ -52,7 +53,9 @@ export function useCat() {
               typeof value.profileId === "string" ? value.profileId : undefined,
             name: value.name.slice(0, limits.nickname),
             coat: value.coat,
-            extras: extras.filter((x) => value.extras.includes(x)),
+            extras: [...extras, ...outfits].filter((x) =>
+              value.extras.includes(x),
+            ),
             avatar: value.avatar === true,
             anonymous: value.anonymous === true,
           });

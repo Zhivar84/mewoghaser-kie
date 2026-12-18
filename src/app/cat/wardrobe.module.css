@@ -1,0 +1,95 @@
+.box {
+  container-type: inline-size;
+  margin: 14px 0;
+  padding: 13px;
+  border-radius: 18px;
+  border: 1px solid var(--border-warm);
+  background: var(--bg-soft);
+  scroll-margin-top: 100px;
+  font-size: 13px;
+}
+.box header,
+.caption,
+.box strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.box h2 {
+  font-weight: bold;
+  font-size: 15px;
+}
+.box strong,
+.caption b {
+  color: var(--accent-primary);
+}
+.caption {
+  font-size: 12px;
+}
+.track {
+  margin: 10px 0 6px;
+  background: var(--border-warm);
+  border-radius: 8px;
+  overflow: hidden;
+  height: 9px;
+}
+.track div {
+  height: 100%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 10px,
+      var(--bg-soft) 10px 12px
+    ),
+    linear-gradient(90deg, #eb9050, #d83764);
+}
+.rail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.rail button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 12px;
+  padding: 7px 2px;
+  box-shadow: 0 2px var(--border-warm);
+  font-size: 12px;
+}
+.rail svg {
+  width: 62px;
+  max-width: 95%;
+  overflow: visible;
+}
+.rail button:disabled {
+  cursor: default;
+  border-style: dashed;
+}
+.rail button:disabled svg {
+  filter: saturate(0.6);
+}
+.rail button:not(:disabled) small {
+  color: var(--accent-primary);
+}
+.rail button[aria-pressed="true"] {
+  box-shadow: 0 2px var(--accent-primary);
+}
+.box details {
+  font-size: 12px;
+  line-height: 2;
+  margin-top: 12px;
+}
+.box summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+@container (min-width:330px) {
+  .rail {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

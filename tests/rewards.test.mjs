@@ -18,3 +18,15 @@ test("local midnight resets tasks and keeps past achievements", () => {
   assert.deepEqual(next.earned, ["vote", "save"]);
   assert.equal(advance(advance(next, "vote"), "save").days, 2);
 });
+import { rank, threshold } from "../src/lib/rewards.ts";
+test("XP carries over, ignores repeated actions and unlocks each outfit at its threshold", () => {
+  let state = progress(null, "1");
+  assert.equal(rank(state).level, 1);
+  state = advance(state, "vote");
+  assert.equal(rank(advance(state, "vote")).xp, 10);
+  state = advance(state, "story");
+  assert.deepEqual(rank(state), { xp: 40, level: 3, start: 40, next: 70 });
+  assert.equal(rank(progress(state, "2")).xp, 40);
+  assert.deepEqual([2, 3, 4, 5].map(threshold), [10, 40, 70, 100]);
+  assert.equal(rank({ ...state, days: 4 }).level, 5);
+});

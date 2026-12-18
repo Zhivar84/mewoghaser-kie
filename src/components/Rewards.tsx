@@ -1,7 +1,7 @@
 "use client";
 import { api, connected } from "@/lib/client";
 import { useEffect, useState } from "react";
-import { tasks, goal, type Task, type Progress } from "@/lib/rewards";
+import { rank, tasks, goal, type Task, type Progress } from "@/lib/rewards";
 import { loadRewards, reactionEvent, rewardsKey } from "./rewardEvents";
 import { readActivity } from "./activity";
 import {
@@ -20,9 +20,11 @@ const fa = (n: number) => n.toLocaleString("fa-IR");
 export function Rewards({
   owner,
   full = false,
+  onProgress,
 }: {
   owner: string;
   full?: boolean;
+  onProgress?: (state: Progress) => void;
 }) {
   const [state, setState] = useState<Progress>();
   const [failed, setFailed] = useState(false);
@@ -91,6 +93,9 @@ export function Rewards({
       events.forEach((e) => window.removeEventListener(e, sync));
     };
   }, [owner, full]);
+  useEffect(() => {
+    if (state) onProgress?.(state);
+  }, [state, onProgress]);
   const ready = !!state && !failed;
   useEffect(() => {
     if (full && ready && window.location.hash === "#medals") {
@@ -101,6 +106,7 @@ export function Rewards({
     return <p role="status">دسترسی به مدال‌ها در این مرورگر ممکن نیست.</p>;
   if (!state) return null;
   const { today, earned, days } = state;
+  const { xp, level } = rank(state);
   const done = today.length >= goal;
   const medals = [
     [PawPrint, "داور کوچولو", "اولین رأی", earned.includes("vote")],
@@ -128,6 +134,14 @@ export function Rewards({
             ? "تا نیمه‌شب تهران دو کار متفاوت از این فهرست انجام بده."
             : "تا نیمه‌شب دو کار متفاوت از این فهرست انجام بده."}
       </p>
+      {!full && (
+        <Link
+          className="inline-block text-xs font-bold mt-2 text-[var(--accent-primary)]"
+          href="/cat#wardrobe"
+        >
+          سطح {fa(level)} · {fa(xp)} امتیاز · کمد پیشی
+        </Link>
+      )}
       <ul className={styles.tasks}>
         {(Object.keys(tasks) as Task[]).map((t) => (
           <li key={t} data-done={today.includes(t)}>

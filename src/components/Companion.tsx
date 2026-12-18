@@ -1,4 +1,6 @@
 "use client";
+import { Outfit } from "./Outfit";
+import { isOutfit } from "@/lib/rewards";
 import { readStored } from "./readStored";
 import { useEffect, useState } from "react";
 import { useTheme } from "./ThemeProvider";
@@ -30,6 +32,7 @@ export function Mascot({
 }) {
   const [, fur, stripe] = coats[cat.coat];
   const has = (item: string) => cat.extras.includes(item);
+  const outfit = cat.extras.find(isOutfit);
   const cap = has("کلاه");
   const crown = has("تاج");
   const asleep = pose === "sleep";
@@ -108,6 +111,11 @@ export function Mascot({
                 fill="none"
                 d="M6 15h8v5H6zm12 0h8v5h-8zm-4 2h4"
               />
+            )}
+            {outfit && (
+              <g data-outfit={outfit}>
+                <Outfit name={outfit} />
+              </g>
             )}
             {has("پاپیون") && (
               <path
