@@ -7,6 +7,7 @@ export type Profile = Author & {
   coat: number;
   extras: string[];
   avatar: boolean;
+  anonymous?: boolean;
 };
 export type Reactions = {
   likes: number;
@@ -23,7 +24,7 @@ export type Story = Omit<StoryInput, "nickname"> & {
   commentCount: number;
   saved: boolean;
 };
-export type CommentInput = { text: string; parentId: string | null };
+export type CommentInput = { text: string; parentId: string | null; anonymous?: boolean };
 export type StoryComment = CommentInput & {
   id: string;
   storyId: string;

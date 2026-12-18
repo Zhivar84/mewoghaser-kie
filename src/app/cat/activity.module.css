@@ -1,0 +1,136 @@
+.panel {
+  padding: clamp(14px, 3vw, 24px);
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 24px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.panel header,
+.empty,
+.entry div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.panel h1 {
+  font-size: 21px;
+  font-weight: bold;
+}
+.panel h1 bdi {
+  font-size: 16px;
+  margin-inline-start: 8px;
+  color: var(--accent-primary);
+}
+.panel a,
+.entry button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-primary);
+  font-weight: 600;
+  min-height: 42px;
+}
+.panel a:hover {
+  text-decoration: underline;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+.stats button {
+  --tone: #da486c;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 12px;
+  border-radius: 16px;
+  padding: 12px 4px;
+  background: color-mix(in srgb, var(--tone) 9%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--tone) 27%, var(--bg-card));
+  box-shadow: 0 3px color-mix(in srgb, var(--tone) 22%, var(--bg-card));
+}
+.stats button:nth-child(2) {
+  --tone: #9571ec;
+}
+.stats button:nth-child(3) {
+  --tone: #219c87;
+}
+.stats button:nth-child(4) {
+  --tone: #e09532;
+}
+.stats button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 19%, var(--bg-card));
+}
+.stats button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--tone);
+}
+.stats b {
+  font-size: 21px;
+}
+.stats span {
+  grid-column: 1/-1;
+  font-weight: 600;
+}
+.hint {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 18px 0 8px;
+}
+.empty,
+.entry {
+  border-top: 1px dashed var(--border-warm);
+  padding-top: 10px;
+  margin-top: 8px;
+}
+.entry p {
+  white-space: pre-wrap;
+  max-height: 12em;
+  overflow: auto;
+}
+.entry small,
+.entry button {
+  background: var(--bg-soft);
+  border-radius: 12px;
+  padding: 2px 12px;
+}
+.entry div {
+  justify-content: start;
+  margin-top: 10px;
+}
+.entry label {
+  display: block;
+  margin-bottom: 8px;
+}
+.entry input:not([type="checkbox"]),
+.entry textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border-warm);
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+.entry textarea {
+  min-height: 110px;
+}
+@media (max-width: 580px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stats button {
+    font-size: 13px;
+    padding: 6px;
+  }
+  .panel header {
+    gap: 0;
+  }
+}

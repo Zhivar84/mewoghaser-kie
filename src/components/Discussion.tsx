@@ -10,12 +10,7 @@ import { VoteCat } from "./CatReaction";
 import { authorName, useCat } from "./catProfile";
 import { Mascot, celebrateVote } from "./Companion";
 type Rating = 1 | -1;
-type Note = {
-  profileId?: string;
-  nickname?: string;
-  text: string;
-  parent: number | null;
-};
+import { notesKey, readNotes, type Note } from "./activity";
 export function Discussion({
   id,
   comments,
@@ -24,7 +19,9 @@ export function Discussion({
   comments: string[];
 }) {
   const cat = useCat();
-  const key = "mewoghaser-kie:notes:" + id;
+  const [privateChoice, setPrivateChoice] = useState<boolean>();
+  const anonymous = privateChoice ?? cat.anonymous ?? false;
+  const key = notesKey(id);
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
   const [reply, setReply] = useState<number | null>(null);
@@ -35,8 +32,7 @@ export function Discussion({
   const input = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     try {
-      const values = JSON.parse(readStored(sessionStorage, key) ?? "[]");
-      if (Array.isArray(values)) setNotes(values);
+      setNotes(readNotes(id));
       const stored = JSON.parse(
         readStored(sessionStorage, key + ":ratings") ?? "{}",
       );
@@ -44,7 +40,7 @@ export function Discussion({
     } catch {
       setTemporary(true);
     }
-  }, [key]);
+  }, [key, id]);
   const all: Note[] = [
     ...comments.map((text) => ({ text, parent: null })),
     ...notes,
@@ -65,10 +61,14 @@ export function Discussion({
   }
   const roots = all
     .map((note, i) => ({ ...note, i }))
-    .filter((n) => n.parent === null);
+    .filter(
+      (n) =>
+        n.parent === null &&
+        (!n.deleted || all.some((r) => !r.deleted && r.parent === n.i)),
+    );
   const threads = new Map<number, number[]>();
   all.forEach((note, i) => {
-    if (note.parent === null) return;
+    if (note.deleted || note.parent === null) return;
     const list = threads.get(note.parent) ?? [];
     list.push(i);
     threads.set(note.parent, list);
@@ -85,9 +85,19 @@ export function Discussion({
     return b.i - a.i;
   });
   function renderNote(note: Note, i: number) {
+    if (note.deleted)
+      return (
+        <div key={i} className="my-3 text-sm">
+          <p>این نظر حذف شده.</p>
+          {threads.get(i)?.map((j) => renderNote(all[j], j))}
+        </div>
+      );
     return (
       <div key={i} className="flex items-start gap-2 my-3">
-        {cat.avatar && note.profileId && note.profileId === cat.profileId ? (
+        {!note.anonymous &&
+        cat.avatar &&
+        note.profileId &&
+        note.profileId === cat.profileId ? (
           <span className="w-10 shrink-0">
             <Mascot cat={cat} pose="rest" />
           </span>
@@ -97,7 +107,11 @@ export function Discussion({
         <div className="min-w-0 grow">
           <span className="text-xs font-bold">
             <bdi className="[overflow-wrap:anywhere]">
-              {authorName(cat, note.profileId, note.nickname)}
+              {authorName(
+                cat,
+                note.anonymous ? undefined : note.profileId,
+                note.anonymous ? undefined : note.nickname,
+              )}
             </bdi>
             {i >= comments.length && (
               <span className="mr-2 font-normal">(شما)</span>
@@ -151,7 +165,7 @@ export function Discussion({
         <span className="action-label">
           نظرها{" "}
           <span className="action-count" aria-live="polite">
-            {all.length.toLocaleString("fa-IR")}
+            {all.filter((n) => !n.deleted).length.toLocaleString("fa-IR")}
           </span>
         </span>
       </button>
@@ -176,9 +190,15 @@ export function Discussion({
             if (!draft.trim()) return;
             const updated = [
               ...notes,
-              { profileId: cat.profileId, text: draft.trim(), parent: reply },
+              {
+                profileId: cat.profileId,
+                anonymous,
+                text: draft.trim(),
+                parent: reply,
+              },
             ];
             setNotes(updated);
+            setPrivateChoice(undefined);
             setDraft("");
             setReply(null);
             try {
@@ -200,7 +220,7 @@ export function Discussion({
               </button>
             </div>
           )}
-          <Byline cat={cat} />
+          <Byline cat={cat} anonymous={anonymous} onChange={setPrivateChoice} />
           <textarea
             ref={input}
             value={draft}

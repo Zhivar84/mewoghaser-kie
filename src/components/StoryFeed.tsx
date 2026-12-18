@@ -49,6 +49,10 @@ export function StoryFeed({
     window.addEventListener("pageshow", loadStories);
     return () => window.removeEventListener("pageshow", loadStories);
   }, [detail, trending]);
+  useEffect(() => {
+    if (location.hash.startsWith("#local-") && local.length)
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [local]);
   function toggle(id: string) {
     const ids = saved.includes(id)
       ? saved.filter((x) => x !== id)
@@ -61,9 +65,14 @@ export function StoryFeed({
     }
   }
   const stories = [...local, ...SAMPLE_STORIES].map((story) =>
-    story.profileId
-      ? { ...story, nickname: authorName(cat, story.profileId, story.nickname) }
-      : story,
+    story.anonymous
+      ? { ...story, nickname: undefined }
+      : story.profileId
+        ? {
+            ...story,
+            nickname: authorName(cat, story.profileId, story.nickname),
+          }
+        : story,
   );
   const list = stories.filter(
     (s) =>

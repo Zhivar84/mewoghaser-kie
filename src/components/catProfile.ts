@@ -17,6 +17,7 @@ export type CatProfile = {
   coat: number;
   extras: string[];
   avatar: boolean;
+  anonymous?: boolean;
 };
 export const initialCat: CatProfile = {
   name: "",
@@ -48,6 +49,7 @@ export function useCat() {
             coat: value.coat,
             extras: extras.filter((x) => value.extras.includes(x)),
             avatar: value.avatar === true,
+            anonymous: value.anonymous === true,
           });
       } catch {
         /* Defaults remain usable when storage is disabled. */

@@ -3,6 +3,7 @@ import type { Votes, Category } from "@/lib/stories";
 export interface StoryPreviewItem {
   profileId?: string;
   local?: boolean;
+  anonymous?: boolean;
   nickname?: string;
   id: string;
   tag: Category;
