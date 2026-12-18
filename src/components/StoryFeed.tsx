@@ -100,6 +100,11 @@ export function StoryFeed({
               detail={!!detail}
               saved={saved.includes(story.id)}
               toggle={() => toggle(story.id)}
+              previous={
+                list.length > 1
+                  ? list[(i + list.length - 1) % list.length].id
+                  : null
+              }
               next={list.length > 1 ? list[(i + 1) % list.length].id : null}
             />
           ),
