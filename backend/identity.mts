@@ -57,7 +57,11 @@ export function sessions(db: DB, secure: boolean) {
         return;
       }
     }
-    if (req.routeOptions.url === "/api/recover") return;
+    if (
+      req.routeOptions.url === "/api/recover" ||
+      req.routeOptions.url === "/api/visit"
+    )
+      return;
     if (token && !["GET", "HEAD"].includes(req.method)) {
       clear(res);
       throw sessionExpired();
@@ -84,6 +88,23 @@ export function withOwner<T>(
       await tx`SELECT generation,erased_at FROM account_state WHERE owner_id=${req.owner}`;
     if (row?.erased_at || req.generation !== (row?.generation ?? 0))
       throw sessionExpired();
+    const route = req.routeOptions.url;
+    const privateAction =
+      req.method === "DELETE" ||
+      route === "/api/logout" ||
+      route === "/api/me/recovery" ||
+      route === "/api/me/notifications/read" ||
+      route === "/api/stories/:id/saved";
+    if (!privateAction) {
+      const [block] =
+        await tx`SELECT 1 FROM moderation_blocks WHERE owner_id=${req.owner}`;
+      if (block)
+        throw new ApiError(
+          403,
+          "ACCOUNT_BLOCKED",
+          "فعالیت این حساب محدود شده. برای پیگیری با پشتیبانی تماس بگیر.",
+        );
+    }
     return work(tx);
   });
 }

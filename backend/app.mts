@@ -1,3 +1,4 @@
+import { traffic, SpamError, recordSpam } from "./traffic.mts";
 import { notifications } from "./notifications.mts";
 import { activity } from "./activity.mts";
 import { metrics } from "./metrics.mts";
@@ -28,6 +29,7 @@ const settings = z.object({
 });
 
 const limits = new Map([
+  ["/api/visit", 60],
   ["/api/stories", 5],
   ["/api/stories/:id/comments", 30],
   ["/api/reports", 10],
@@ -73,7 +75,7 @@ export async function buildApp(db: DB, env: NodeJS.ProcessEnv = process.env) {
     cache: 50000,
   });
   app.setErrorHandler(
-    (error: Error & { statusCode?: number; code?: string }, req, res) => {
+    async (error: Error & { statusCode?: number; code?: string }, req, res) => {
       let e: ApiError;
       if (error instanceof ApiError) e = error;
       else if (error instanceof z.ZodError)
@@ -113,7 +115,13 @@ export async function buildApp(db: DB, env: NodeJS.ProcessEnv = process.env) {
         );
         e = new ApiError(500, "INTERNAL", "خطای داخلی سرور.");
       }
-      res.code(e.status).send({ error: { code: e.code, message: e.message } });
+      if (e instanceof SpamError)
+        await recordSpam(db, e).catch(() =>
+          req.log.error("Spam counter unavailable"),
+        );
+      return res
+        .code(e.status)
+        .send({ error: { code: e.code, message: e.message } });
     },
   );
   app.setNotFoundHandler((_, res) =>
@@ -178,12 +186,13 @@ export async function buildApp(db: DB, env: NodeJS.ProcessEnv = process.env) {
   app.get("/health/live", async () => ({ ok: true }));
   app.get("/health/ready", async () => {
     const [version] =
-      await db`SELECT 1 FROM migrations WHERE name='006_notifications.sql'`;
+      await db`SELECT 1 FROM migrations WHERE name='008_traffic.sql'`;
     if (!version)
       throw new ApiError(503, "NOT_READY", "پایگاه داده آماده نیست.");
     await db`SELECT 1 FROM posts,account_state,submissions LIMIT 0`;
     return { ok: true };
   });
+  traffic(app, db, config.SESSION_SECRET);
   notifications(app, db);
   activity(app, db);
   reads(app, db, config.SESSION_SECRET);

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>اتاق مدیریت | میوقصر کیه</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/panel.css" />
+    <script src="/panel.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <img src="/icon.svg" width="48" height="48" alt="" />
+      <div>
+        <b>میوقصر کیه</b>
+        <h1>اتاق مدیریت</h1>
+      </div>
+      <button id="leave" hidden>قفل پنل</button>
+    </header>
+    <main>
+      <form id="gate">
+        <img src="/icon.svg" width="68" height="68" alt="" />
+        <h2>ورود به اتاق مدیریت</h2>
+        <label
+          >کد محلی این اجرا<input
+            dir="ltr"
+            type="password"
+            id="key"
+            autocomplete="off"
+            required
+        /></label>
+        <p>کد رو از ترمینالی بردار که پنل رو اجرا کرده.</p>
+        <button class="primary">باز کردن پنل</button>
+      </form>
+      <p id="status" role="status"></p>
+      <section id="dashboard" hidden>
+        <div id="stats"></div>
+        <nav aria-label="مدیریت">
+          <button data-view="reports" aria-pressed="true">گزارش‌ها</button>
+          <button data-view="traffic">آمار و رشد</button>
+          <button data-view="users">کاربران</button>
+          <button data-view="blocked">مسدودها</button>
+          <button data-view="content">نوشته‌ها</button>
+          <button data-view="hidden">پنهان‌شده‌ها</button>
+          <button data-view="history">سابقه</button>
+        </nav>
+        <div class="bar">
+          <h2 id="heading">گزارش‌های باز</h2>
+          <button id="reload">تازه‌سازی</button>
+        </div>
+        <p id="hint"></p>
+        <form id="search" hidden>
+          <input
+            type="search"
+            aria-label="جست‌وجو"
+            maxlength="100"
+            id="query"
+          /><button>جست‌وجو</button>
+        </form>
+        <div id="queue"></div>
+        <button id="more" hidden>نمایش بیشتر</button>
+      </section>
+    </main>
+  </body>
+</html>

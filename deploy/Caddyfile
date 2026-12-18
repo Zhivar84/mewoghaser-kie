@@ -1,0 +1,22 @@
+{$SITE_HOST} {
+  encode zstd gzip
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy no-referrer
+    X-Frame-Options DENY
+    -Server
+  }
+  @private path /api/admin /api/admin/* /metrics /health/*
+  handle @private {
+    respond 404
+  }
+  handle /api/* {
+    reverse_proxy api:3100 {
+      header_up -Authorization
+      header_up X-Forwarded-For {remote_host}
+    }
+  }
+  handle {
+    reverse_proxy web:3000
+  }
+}

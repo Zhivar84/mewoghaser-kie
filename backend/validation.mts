@@ -88,3 +88,10 @@ export const feed = page.extend({
 export const discussion = page.extend({
   sort: z.enum(["latest", "oldest", "popular", "discussed"]).default("latest"),
 });
+
+export const reviewPage = page.extend({ q: plain(100).default("") });
+export const restriction = z.discriminatedUnion("blocked", [
+  z.strictObject({ blocked: z.literal(true), reason: required(160) }),
+  z.strictObject({ blocked: z.literal(false) }),
+]);
+export const visibility = z.strictObject({ hidden: z.boolean() });

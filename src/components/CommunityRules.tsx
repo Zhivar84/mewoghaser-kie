@@ -1,3 +1,4 @@
+import { connected } from "@/lib/client";
 import { ShieldCheck } from "./CatIcons";
 
 export function CommunityRules({ expanded = false }: { expanded?: boolean }) {
@@ -31,6 +32,13 @@ export function CommunityRules({ expanded = false }: { expanded?: boolean }) {
         <li>
           خودت رو جای شخص دیگه جا نزن و تبلیغ، هرزنامه یا لینک فریبنده نفرست.
         </li>
+        {connected && (
+          <li>
+            برای شمارش بازدیدها و کاربران فعال، تعداد بازدیدت با شناسه‌ای که هر
+            روز عوض می‌شه تا ۳۰ روز نگهداری می‌شه. آدرس صفحه و نامت توی این آمار
+            ثبت نمی‌شن.
+          </li>
+        )}
       </ul>
     </details>
   );

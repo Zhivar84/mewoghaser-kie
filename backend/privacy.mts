@@ -50,7 +50,7 @@ async function erasePosts(
     ))
   ), totals AS (SELECT id,sum(amount) AS amount FROM deltas GROUP BY id)
   UPDATE posts p SET child_count=p.child_count-t.amount FROM totals t WHERE p.id=t.id`;
-  await tx`UPDATE posts SET hidden=true, owner_id=gen_random_uuid(), profile_id=null,
+  await tx`UPDATE posts SET hidden=true, moderated=false, owner_id=gen_random_uuid(), profile_id=null,
     body='[حذف شده]', tags='{}', title=CASE WHEN story_id IS NULL THEN '[حذف شده]' END,
     category=CASE WHEN story_id IS NULL THEN '[حذف شده]' END
     WHERE owner_id=${owner} ${filter}`;
@@ -68,6 +68,8 @@ async function eraseActivity(tx: Tx, owner: string) {
   await tx`WITH removed AS (DELETE FROM reactions WHERE owner_id=${owner} RETURNING post_id,reaction)
     UPDATE posts p SET likes=likes-(r.reaction='like')::int,dislikes=dislikes-(r.reaction='dislike')::int
     FROM removed r WHERE p.id=r.post_id`;
+  await tx`DELETE FROM moderation_blocks WHERE owner_id=${owner}`;
+  await tx`DELETE FROM moderation_log WHERE target=${owner}`;
   await tx`DELETE FROM bookmarks WHERE owner_id=${owner}`;
   await tx`DELETE FROM submissions WHERE owner_id=${owner}`;
   await tx`UPDATE reports SET reporter_id=gen_random_uuid() WHERE reporter_id=${owner}`;

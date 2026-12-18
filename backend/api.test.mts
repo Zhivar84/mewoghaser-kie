@@ -25,7 +25,7 @@ let next = 0;
 function visitor(server = app, ip = "192.0.2." + ++next) {
   let cookie = "";
   return async (
-    method: "GET" | "PUT" | "POST",
+    method: "GET" | "PUT" | "POST" | "DELETE",
     url: string,
     payload?: object | string,
     status = 200,
@@ -46,6 +46,7 @@ function visitor(server = app, ip = "192.0.2." + ++next) {
     assert.match(String(res.headers["cache-control"]), /no-store/);
     if (res.headers["set-cookie"])
       cookie = String(res.headers["set-cookie"]).split(";")[0];
+    if (status === 204) return;
     const data = res.json();
     if (status >= 400) assert.ok(data.error.code && data.error.message);
     return data;
@@ -132,7 +133,12 @@ test("concurrent votes, personal state, switching, repeats and bookmarks", async
 test("stable pagination, sort and filter binding", async () => {
   const a = visitor();
   for (let i = 0; i < 3; i++)
-    await a("POST", "/stories", { ...story, category: "کراش" }, 201);
+    await a(
+      "POST",
+      "/stories",
+      { ...story, body: story.body + i, category: "کراش" },
+      201,
+    );
   const url = "/stories?limit=2&category=" + encodeURIComponent("کراش");
   const { items, nextCursor } = await a("GET", url);
   const last = await a("GET", url + "&cursor=" + nextCursor);
@@ -370,4 +376,188 @@ test("private posts and replies stay unnamed after a rename, with owner access",
       .nickname,
     null,
   );
+});
+
+test("moderator overview aggregates visible activity without personal data", async () => {
+  const a = visitor();
+  const path = "/admin/overview";
+  await a("GET", path, undefined, 401);
+  const stats = () => a("GET", path, undefined, 200, true);
+  const start = await stats();
+  const { id } = await a("POST", "/stories", story, 201);
+  await a(
+    "POST",
+    "/stories/" + id + "/comments",
+    { text: "نظر", parentId: null },
+    201,
+  );
+  await a("PUT", "/stories/" + id + "/vote", { choice: "BOY" });
+  const report = await a(
+    "POST",
+    "/reports",
+    { targetType: "story", targetId: id, reason: "spam" },
+    202,
+  );
+  assert.deepEqual(await stats(), {
+    ...start,
+    pending: start.pending + 1,
+    stories: start.stories + 1,
+    votes: start.votes + 1,
+    comments: start.comments + 1,
+  });
+  await a(
+    "PUT",
+    "/admin/reports/" + report.id,
+    { decision: "hide" },
+    200,
+    true,
+  );
+  assert.deepEqual(await stats(), { ...start, reviewed: start.reviewed + 1 });
+});
+
+test("moderation restricts the account across recovery, keeps privacy actions and allows reversal", async () => {
+  const a = visitor(),
+    admin = visitor(),
+    recovered = visitor();
+  await a("PUT", "/me/profile", { ...profile, nickname: "قهوه‌ای" });
+  const post = await a("POST", "/stories", { ...story, anonymous: true }, 201);
+  const { code } = await a("POST", "/me/recovery");
+  const list = "/admin/users?q=" + encodeURIComponent("قهوه‌ای");
+  await a("GET", list, undefined, 401);
+  const [user] = (await admin("GET", list, undefined, 200, true)).items;
+  const block = { blocked: true, reason: "هرزنامه" };
+  const path = "/admin/authors/" + post.id;
+  await a("PUT", path, block, 401);
+  await admin("PUT", path, { blocked: true, reason: " " }, 422, true);
+  await admin("PUT", path, block, 200, true);
+  assert.equal(
+    (await admin("GET", "/admin/blocked", undefined, 200, true)).items[0].id,
+    user.id,
+  );
+  assert.equal(
+    (await a("POST", "/stories", story, 403)).error.code,
+    "ACCOUNT_BLOCKED",
+  );
+  await a("PUT", "/me/profile", profile, 403);
+  await recovered("POST", "/recover", { code }, 204);
+  const url = "/stories/" + post.id;
+  await recovered("GET", url);
+  await recovered(
+    "POST",
+    url + "/comments",
+    { text: "x", parentId: null },
+    403,
+  );
+  await recovered("PUT", url + "/vote", { choice: "BOY" }, 403);
+  await recovered("PUT", url + "/reaction", { reaction: "like" }, 403);
+  await recovered(
+    "POST",
+    "/reports",
+    { targetType: "story", targetId: post.id, reason: "spam" },
+    403,
+  );
+  await admin("PUT", "/admin/users/" + user.id, { blocked: false }, 200, true);
+  await recovered("PUT", url + "/vote", { choice: "BOY" });
+  await admin("PUT", path, block, 200, true);
+  await recovered("DELETE", "/me", { confirm: "DELETE" }, 204);
+  assert.equal(
+    (await admin("GET", "/admin/blocked", undefined, 200, true)).items.length,
+    0,
+  );
+  await admin("PUT", path, block, 404, true);
+});
+
+test("reversible moderation respects hidden parents, erased content and counter invariants", async () => {
+  const a = visitor(),
+    b = visitor();
+  const path = "/stories/" + (await a("POST", "/stories", story, 201)).id;
+  const root = await b(
+    "POST",
+    path + "/comments",
+    { text: "نمونه ریشه", parentId: null },
+    201,
+  );
+  const reply = await a(
+    "POST",
+    path + "/comments",
+    { text: "نمونه پاسخ", parentId: root.id },
+    201,
+  );
+  const change = (id: string, hidden: boolean, status = 200) =>
+    a("PUT", "/admin/content/" + id, { hidden }, status, true);
+  const count = async () => (await b("GET", path)).commentCount;
+  const first = await a(
+    "GET",
+    "/admin/content?limit=1&q=" + encodeURIComponent("نمونه"),
+    undefined,
+    200,
+    true,
+  );
+  assert.equal(first.items.length, 1);
+  assert.ok(first.nextCursor);
+  assert.doesNotMatch(JSON.stringify(first), /nickname|owner|profile/i);
+  await change(root.id, true);
+  await change(reply.id, true);
+  await change(reply.id, false);
+  assert.equal(await count(), 0);
+  await change(root.id, false);
+  await change(root.id, false);
+  assert.equal(await count(), 2);
+  await change(root.id, true);
+  await b("DELETE", "/comments/" + root.id, undefined, 204);
+  await change(root.id, false, 404);
+  assert.equal(await count(), 0);
+  assert.ok(
+    (await a("GET", "/admin/history", undefined, 200, true)).items.length,
+  );
+});
+
+test("visible page events count established sessions once per Tehran day and return aggregates only", async () => {
+  const a = visitor(),
+    b = visitor();
+  const path = "/admin/traffic";
+  await a("GET", path, undefined, 401);
+  await a("GET", "/me");
+  await b("GET", "/me");
+  await Promise.all([
+    a("POST", "/visit", undefined, 204),
+    a("POST", "/visit", undefined, 204),
+    b("POST", "/visit", undefined, 204),
+  ]);
+  const { items } = await a("GET", path, undefined, 200, true);
+  assert.equal(items.length, 30);
+  assert.equal(items.at(-1).views, 3);
+  assert.equal(items.at(-1).users, 2);
+  assert.equal(items.at(-1).available, true);
+  assert.equal(items.at(-2).views, 0);
+  assert.doesNotMatch(JSON.stringify(items), /visitor|owner|nickname|cookie/i);
+  const { cleanupExpired } = await import("./cleanup.mts");
+  await db`INSERT INTO daily_visits VALUES (current_date-45,'expired',2)`;
+  await cleanupExpired(db);
+  assert.equal(
+    (await db`SELECT 1 FROM daily_visits WHERE visitor='expired'`).length,
+    0,
+  );
+});
+
+test("spam controls limit normalized duplicates, link floods and rapid posting without changing counters", async () => {
+  const a = visitor(),
+    b = visitor();
+  const path = "/stories/" + (await b("POST", "/stories", story, 201)).id;
+  const send = (text: string, status = 201) =>
+    a("POST", path + "/comments", { text, parentId: null }, status);
+  const first = await send("یک نظر");
+  await send("يك نظر");
+  assert.equal((await send("یک‌  نظر", 429)).error.code, "SPAM_LIMIT");
+  const links = "https://example.test/ ".repeat(4);
+  await send(links, 429);
+  await a("PUT", "/comments/" + first.id, { text: links }, 429);
+  for (let i = 0; i < 6; i++) await send("نظر " + i);
+  await send("نهم", 429);
+  assert.equal((await a("GET", path)).commentCount, 8);
+  const today = (
+    await b("GET", "/admin/traffic", undefined, 200, true)
+  ).items.at(-1);
+  assert.deepEqual([today.repeats, today.bursts, today.links], [1, 1, 2]);
+  await b("POST", path + "/comments", { text: "یک نظر", parentId: null }, 201);
 });

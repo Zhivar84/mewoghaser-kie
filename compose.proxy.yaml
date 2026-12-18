@@ -1,0 +1,6 @@
+# For an existing host TLS proxy only. Do not start the edge service.
+services:
+  edge:
+    profiles: [bundled-edge]
+  web:
+    ports: ["127.0.0.1:3080:3000"]
