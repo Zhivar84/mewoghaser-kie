@@ -133,8 +133,37 @@ export const Share2 = icon(
 export const MessageCircle = icon(
   "meow",
   <>
-    <path fill={lilac} d="M2 6h2V4h16v2h2v11h-2v2H9l-5 4v-4H2z" />
-    <Kitten y={4} fur={cream} />
+    <path fill={cream} d="M5 23v-6h8v6z" />
+    <Kitten x={1} y={7} fur={lilac} />
+    <path fill="#fffdf7" d="M10 3h2V2h9v1h2v7h-2v1h-5l-3 3v-3h-3z" />
+    <path stroke="none" d="M12 6h2v2h-2zm4 0h2v2h-2zm4 0h2v2h-2z" />
+  </>,
+);
+export const ReportCat = icon(
+  "report-cat",
+  <>
+    <path fill={rose} d="M12 2h10v9H12z" />
+    <path fill="#fff" stroke="none" d="M16 3h2v4h-2zm0 5h2v2h-2z" />
+    <path fill={cream} d="M4 23v-6h8v6z" />
+    <Kitten x={1} y={7} fur={ginger} />
+    <path d="M13 1v22" />
+    <path fill={ginger} d="M10 18h6v3h-6z" />
+  </>,
+);
+export const HideCat = icon(
+  "hide-cat",
+  <>
+    <Kitten y={4} fur={lilac} sleep />
+    <path fill={ginger} d="M3 13h18v9H3z" />
+    <path fill={cream} d="M1 12h22v3H1z" />
+    <path d="M9 18h6" />
+  </>,
+);
+export const ReplyCat = icon(
+  "reply-cat",
+  <>
+    <Kitten x={1} y={8} fur={mint} />
+    <path fill={cream} d="M10 6h6V2l7 6-7 6v-4h-6v2H7V8h3z" />
   </>,
 );
 function Direction({ back = false }: { back?: boolean }) {

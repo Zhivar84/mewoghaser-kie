@@ -1,7 +1,7 @@
 "use client";
 import { Nickname, readNickname } from "@/components/Nickname";
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle, X } from "@/components/CatIcons";
+import { MessageCircle, X, ReplyCat, Send } from "@/components/CatIcons";
 import { PixelCat } from "./PixelCat";
 
 import { VoteCat } from "./CatReaction";
@@ -115,13 +115,13 @@ export function Discussion({
             {note.parent === null && (
               <>
                 <button
-                  className="text-xs py-2 text-[var(--accent-primary)]"
+                  className="cat-secondary"
                   onClick={() => {
                     setReply(i);
                     input.current?.focus();
                   }}
                 >
-                  پاسخ
+                  <ReplyCat size={26} /> پاسخ
                 </button>
               </>
             )}
@@ -140,7 +140,7 @@ export function Discussion({
         aria-controls={key}
         onClick={() => setOpen(!open)}
       >
-        <MessageCircle size={26} />
+        <MessageCircle size={36} />
         {all.length.toLocaleString("fa-IR")} نظر
       </button>
       <section hidden={!open} id={key} className="notes">
@@ -206,7 +206,7 @@ export function Discussion({
                 : "پیش‌نمایش · نظر و واکنش‌ها فقط توی همین تب دیده می‌شن."}
             </small>
             <button className="send" disabled={!draft.trim()}>
-              {reply === null ? "ثبت نظر" : "ثبت پاسخ"}
+              <Send size={26} /> {reply === null ? "ثبت نظر" : "ثبت پاسخ"}
             </button>
           </div>
         </form>
