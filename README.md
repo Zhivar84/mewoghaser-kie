@@ -1,4 +1,4 @@
-# ToBego (تو بگو)
+# میوقصر کیه
 
 یک وب‌اپلیکیشن ریسپانسیو و اپ‌مانند (Mobile-First & Desktop) برای روایت **ناشناس** داستان‌های عاشقانه و شکست‌های عشقی و **قضاوت ناشناس** آن‌ها توسط کاربران دیگر — **بدون نیاز به ثبت‌نام یا ورود**.
 
@@ -20,8 +20,8 @@
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/nonnoqteh/tobego.git
-   cd tobego
+   git clone https://github.com/nonnoqteh/miyoghasr-kie.git
+   cd miyoghasr-kie
    ```
 2. Check [`TASKS.md`](./TASKS.md) for the task division, feature breakdown, and Git workflow.
 
@@ -32,7 +32,7 @@
 
 ## GitHub Pages
 
-[پیش‌نمایش عمومی تو بگو](https://nonnoqteh.github.io/tobego/)
+[پیش‌نمایش عمومی میوقصر کیه](https://nonnoqteh.github.io/miyoghasr-kie/)
 
 نسخهٔ نمایشی از شاخهٔ `gh-pages` منتشر می‌شود. رأی و نظر محلی‌اند و ارسال داستان روی این نسخه غیرفعال است.
 
