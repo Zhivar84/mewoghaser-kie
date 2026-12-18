@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { readStored } from "./readStored";
 
@@ -10,7 +10,9 @@ const destination = "mewoghaser-kie:return";
 
 export function FirstVisit() {
   const pathname = usePathname();
+  const redirecting = useRef(false);
   useEffect(() => {
+    if (redirecting.current) return;
     const route = pathname.replace(/\/$/, "");
     if (
       !/^(?:|\/submit|\/trending|\/cat|\/support|\/stories\/[^/]+)$/.test(route)
@@ -31,7 +33,10 @@ export function FirstVisit() {
           : location.pathname + location.search + location.hash;
       sessionStorage.setItem(destination, target);
       localStorage.setItem(seen, "1");
-      if (route !== "/cat") location.replace(base + "/cat/");
+      if (route !== "/cat") {
+        redirecting.current = true;
+        location.replace(base + "/cat/");
+      }
     } catch {
       // Keep the requested page accessible when browser storage is unavailable.
     }

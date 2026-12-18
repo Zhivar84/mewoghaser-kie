@@ -6,16 +6,21 @@ import { useEffect, useState } from "react";
 import { Bookmark, PawPrint } from "@/components/CatIcons";
 import type { StoryPreviewItem } from "./storyPreview";
 import { voteKey } from "./activity";
-import { PixelCat } from "./PixelCat";
-import { searchable, remainingStories } from "@/lib/discovery";
+import { StoryQuest } from "./StoryQuest";
+import { searchable } from "@/lib/discovery";
 import { voteTotal, VERDICT_OPTIONS, type VerdictKey } from "@/lib/stories";
 import { StoryCardPreview } from "./StoryCardPreview";
 import { readStories } from "./localStories";
 import { authorName, useCat } from "./catProfile";
 import { SAMPLE_STORIES } from "./sampleStories";
 
+import { connected } from "@/lib/client";
+import { LiveFeed } from "./LiveFeed";
 const savedKey = "mewoghaser-kie:saved";
-export function StoryFeed({
+export function StoryFeed(props: { detail?: string; trending?: boolean }) {
+  return connected ? <LiveFeed {...props} /> : <PreviewFeed {...props} />;
+}
+function PreviewFeed({
   detail,
   trending = false,
 }: {
@@ -29,7 +34,7 @@ export function StoryFeed({
   const [onlySaved, setOnlySaved] = useState(false);
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
-  const [last, setLast] = useState<string>();
+
   const [votes, setVotes] = useState<Record<string, VerdictKey>>({});
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   useEffect(() => {
@@ -147,21 +152,6 @@ export function StoryFeed({
     list.sort((a, b) => voteTotal(b.initialVotes) - voteTotal(a.initialVotes));
   const visible = list.filter((s) => !hidden.has(s.id)).map((s) => s.id);
   const voted = new Set(Object.keys(votes));
-  const done = visible.filter((id) => voted.has(id)).length;
-  const pool = remainingStories(visible, voted, last);
-  function surprise() {
-    const id = pool[Math.floor(Math.random() * pool.length)];
-    const target = document.getElementById(id);
-    if (!target) return;
-    setLast(id);
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({
-      block: "start",
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
-  }
   return (
     <>
       {!detail && (
@@ -199,33 +189,7 @@ export function StoryFeed({
               ذخیره‌ها ({saved.length.toLocaleString("fa-IR")})
             </button>
           </div>
-          {!!visible.length && (
-            <section className="story-quest" aria-label="پیشرفت رأی‌ها">
-              <PixelCat seed="quest" size={40} happy={!pool.length} />
-              <div className="grow">
-                <strong aria-live="polite">
-                  {pool.length
-                    ? "به " +
-                      done.toLocaleString("fa-IR") +
-                      " از " +
-                      visible.length.toLocaleString("fa-IR") +
-                      " داستان رأی دادی"
-                    : "به همهٔ این داستان‌ها رأی دادی!"}
-                </strong>
-                <div className="quest-track">
-                  <span
-                    style={{ width: (100 * done) / visible.length + "%" }}
-                  />
-                </div>
-              </div>
-              {!!pool.length && (
-                <button onClick={surprise}>
-                  <PawPrint size={20} />
-                  پیشی برام انتخاب کن
-                </button>
-              )}
-            </section>
-          )}
+          <StoryQuest visible={visible} voted={voted} />
         </>
       )}
       {notice && <p role="status">{notice}</p>}

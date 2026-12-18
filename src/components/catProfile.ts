@@ -1,7 +1,9 @@
 "use client";
 import { limits } from "@/lib/stories";
 import { readStored } from "./readStored";
-import { useEffect, useState } from "react";
+import { api, connected } from "@/lib/client";
+import type { Profile } from "@/lib/api";
+import { createContext, useContext, useEffect, useState } from "react";
 export const coats = [
   ["نارنجی", "#ffb55e", "#cc6634"],
   ["سفید", "#fffaf0", "#e7cdbb"],
@@ -26,9 +28,12 @@ export const initialCat: CatProfile = {
   avatar: false,
 };
 const key = "mewoghaser-kie:cat";
+export const CatContext = createContext(initialCat);
 export function useCat() {
+  const remote = useContext(CatContext);
   const [cat, setCat] = useState(initialCat);
   useEffect(() => {
+    if (connected) return;
     function read() {
       try {
         const value = JSON.parse(readStored(localStorage, key) ?? "null");
@@ -65,9 +70,20 @@ export function useCat() {
       window.removeEventListener(key, read);
     };
   }, []);
-  return cat;
+  return connected ? remote : cat;
 }
-export function saveCat(cat: CatProfile) {
+export async function saveCat(cat: CatProfile) {
+  if (connected) {
+    const profile = await api<Profile>("me/profile", "PUT", {
+      nickname: cat.name || null,
+      extras: cat.extras,
+      coat: cat.coat,
+      avatar: cat.avatar,
+      anonymous: !!cat.anonymous,
+    });
+    window.dispatchEvent(new CustomEvent("profile-saved", { detail: profile }));
+    return;
+  }
   const profileId = cat.profileId ?? crypto.randomUUID();
   localStorage.setItem(key, JSON.stringify({ ...cat, profileId }));
   window.dispatchEvent(new Event(key));

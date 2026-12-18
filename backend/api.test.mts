@@ -324,3 +324,50 @@ test("liveness and database readiness", async () => {
     assert.deepEqual(response.json(), { ok: true });
   }
 });
+
+test("private posts and replies stay unnamed after a rename, with owner access", async () => {
+  const a = visitor(),
+    b = visitor();
+  await a("PUT", "/me/profile", { ...profile, anonymous: true });
+  assert.equal((await a("GET", "/me")).profile.anonymous, true);
+  const { id } = await a(
+    "POST",
+    "/stories",
+    { ...story, anonymous: true },
+    201,
+  );
+  const named = await a(
+    "POST",
+    "/stories",
+    { ...story, anonymous: false },
+    201,
+  );
+  const path = "/stories/" + id + "/comments";
+  const root = await a("POST", path, { text: "نظر", parentId: null }, 201);
+  const reply = await a(
+    "POST",
+    path,
+    { text: "پاسخ", parentId: root.id, anonymous: true },
+    201,
+  );
+  assert.equal(reply.author.nickname, null);
+  await a("PUT", "/me/profile", {
+    ...profile,
+    nickname: "نونو",
+    anonymous: false,
+  });
+  const read = await b("GET", "/stories/" + id);
+  assert.deepEqual(read.author, { nickname: null });
+  assert.equal(read.isMine, false);
+  assert.equal((await a("GET", "/stories/" + id)).isMine, true);
+  assert.equal(
+    (await b("GET", "/stories/" + named.id)).author.nickname,
+    "نونو",
+  );
+  assert.equal((await b("GET", path)).items[0].author.nickname, null);
+  assert.equal(
+    (await b("GET", "/comments/" + root.id + "/replies")).items[0].author
+      .nickname,
+    null,
+  );
+});

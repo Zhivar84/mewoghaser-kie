@@ -31,8 +31,16 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+import { Session } from "@/components/Session";
+import { connected } from "@/lib/client";
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const content = (
+    <>
+      <FirstVisit />
+      <AppShell>{children}</AppShell>
+    </>
+  );
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
       <body
@@ -44,9 +52,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         }
       >
         <ThemeProvider>
-          <FirstVisit />
           {!process.env.NEXT_PUBLIC_BASE_PATH && <PwaRegister />}
-          <AppShell>{children}</AppShell>
+          {connected ? <Session>{content}</Session> : content}
         </ThemeProvider>
       </body>
     </html>

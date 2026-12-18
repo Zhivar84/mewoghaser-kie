@@ -1,4 +1,6 @@
 "use client";
+import { connected, problem } from "@/lib/client";
+import { LiveActivity } from "@/components/LiveFeed";
 import { Rewards } from "@/components/Rewards";
 import { limits } from "@/lib/stories";
 import { useState, useRef, useEffect } from "react";
@@ -25,6 +27,7 @@ export default function Room() {
   }, []);
   const [draft, edit] = useState<CatProfile | null>(null);
   const cat = draft ?? saved;
+  const [saving, setSaving] = useState(false);
   const [status, message] = useState("");
   const [pose, act] = useState<"rest" | "love" | "jump">("rest");
   const [hits, score] = useState(0);
@@ -68,7 +71,7 @@ export default function Room() {
           </header>
         )}
         <section className={styles.preview}>
-          {!destination && !saved.profileId && (
+          {!destination && (connected || !saved.profileId) && (
             <h1 className="text-xl font-bold mb-4">پیشی من</h1>
           )}
           <div className={styles.stage}>
@@ -174,28 +177,38 @@ export default function Room() {
             />
             نوشته‌های جدیدم پیش‌فرض ناشناس باشن
           </label>
-          <label className="flex items-center gap-2 my-4 text-sm">
-            <input
-              type="checkbox"
-              checked={cat.avatar}
-              onChange={(e) => change({ avatar: e.target.checked })}
-            />
-            آواتار نظرها و پاسخ‌هام همین پیشی باشه
-          </label>
+          {!connected && (
+            <label className="flex items-center gap-2 my-4 text-sm">
+              <input
+                type="checkbox"
+                checked={cat.avatar}
+                onChange={(e) => change({ avatar: e.target.checked })}
+              />
+              آواتار نظرها و پاسخ‌هام همین پیشی باشه
+            </label>
+          )}
           <button
             className={styles.save}
-            onClick={() => {
+            disabled={saving}
+            onClick={async () => {
+              setSaving(true);
               try {
-                saveCat({ ...cat, name: cat.name.trim() });
+                await saveCat({ ...cat, name: cat.name.trim() });
                 if (destination) {
                   window.location.replace(destination);
                   return;
                 }
                 edit(null);
-                message("تغییرات روی این دستگاه ذخیره شد.");
+                message(
+                  connected
+                    ? "پروفایل ذخیره شد."
+                    : "تغییرات روی این دستگاه ذخیره شد.",
+                );
                 play("love");
-              } catch {
-                message("مرورگر اجازهٔ ذخیره نمی‌ده.");
+              } catch (e) {
+                message(connected ? problem(e) : "مرورگر اجازهٔ ذخیره نمی‌ده.");
+              } finally {
+                setSaving(false);
               }
             }}
           >
@@ -207,7 +220,8 @@ export default function Room() {
           </p>
         </section>
       </div>
-      {!destination && saved.profileId && (
+      {!destination && connected && <LiveActivity />}
+      {!destination && !connected && saved.profileId && (
         <>
           <Activity
             key={saved.profileId}

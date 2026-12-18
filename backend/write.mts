@@ -25,18 +25,20 @@ export function writes(app: FastifyInstance, sql: DB) {
   app.get("/api/me", async (req) => {
     const [profile] = await sql<
       Profile[]
-    >`SELECT nickname,coat,extras,avatar FROM profiles WHERE owner_id=${req.owner}`;
+    >`SELECT nickname,coat,extras,avatar,anonymous FROM profiles WHERE owner_id=${req.owner}`;
+    if (profile && profile.anonymous === null) delete profile.anonymous;
     return { profile: profile ?? null };
   });
   app.put("/api/me/profile", async (req) => {
     const p = input.profile.parse(req.body);
     return withOwner(sql, req, async (tx) => {
       const [profile] = await tx<Profile[]>`
-      INSERT INTO profiles(owner_id,nickname,coat,extras,avatar)
-      VALUES (${req.owner},${p.nickname},${p.coat},${p.extras},${p.avatar})
+      INSERT INTO profiles(owner_id,nickname,coat,extras,avatar,anonymous)
+      VALUES (${req.owner},${p.nickname},${p.coat},${p.extras},${p.avatar},${p.anonymous ?? null})
       ON CONFLICT (owner_id) DO UPDATE SET nickname=excluded.nickname,coat=excluded.coat,
-        extras=excluded.extras,avatar=excluded.avatar
-      RETURNING nickname,coat,extras,avatar`;
+        extras=excluded.extras,avatar=excluded.avatar,anonymous=COALESCE(excluded.anonymous,profiles.anonymous)
+      RETURNING nickname,coat,extras,avatar,anonymous`;
+      if (profile.anonymous === null) delete profile.anonymous;
       return profile;
     });
   });
@@ -46,7 +48,7 @@ export function writes(app: FastifyInstance, sql: DB) {
       submitOnce(tx, req, data, async () => {
         const [story] = await tx`
       INSERT INTO posts(owner_id,profile_id,title,body,category,tags)
-      VALUES (${req.owner},(SELECT owner_id FROM profiles WHERE owner_id=${req.owner}),
+      VALUES (${req.owner},(SELECT owner_id FROM profiles WHERE owner_id=${req.owner} AND NOT COALESCE(${data.anonymous ?? null}::boolean,anonymous,false)),
         ${data.title},${data.body},${data.category},${data.tags}) RETURNING id`;
         return story.id as string;
       }),
@@ -118,14 +120,14 @@ export function writes(app: FastifyInstance, sql: DB) {
   });
   app.post("/api/stories/:id/comments", async (req, res) => {
     const { id } = input.path.parse(req.params);
-    const { text, parentId } = input.comment.parse(req.body);
+    const { text, parentId, anonymous } = input.comment.parse(req.body);
     const comment = await withOwner(sql, req, async (tx) => {
       // Always take locks in story -> root order, including during moderation.
       await visibleTarget(tx, id, true);
       const commentId = await submitOnce(
         tx,
         req,
-        { id, text, parentId },
+        { id, text, parentId, anonymous },
         async () => {
           if (parentId) {
             const [parent] = await tx`UPDATE posts SET child_count=child_count+1
@@ -135,7 +137,7 @@ export function writes(app: FastifyInstance, sql: DB) {
           await tx`UPDATE posts SET child_count=child_count+1 WHERE id=${id}`;
           const [created] =
             await tx`INSERT INTO posts(owner_id,profile_id,body,story_id,parent_id)
-          VALUES (${req.owner},(SELECT owner_id FROM profiles WHERE owner_id=${req.owner}),
+          VALUES (${req.owner},(SELECT owner_id FROM profiles WHERE owner_id=${req.owner} AND NOT COALESCE(${anonymous ?? null}::boolean,anonymous,false)),
             ${text},${id},${parentId}) RETURNING id`;
           return created.id as string;
         },
