@@ -30,10 +30,20 @@ export function Session({ children }: { children: ReactNode }) {
           }),
       0,
     );
+    function sessionChanged(event: StorageEvent) {
+      if (event.key === "mewoghaser-kie:session-changed") location.reload();
+    }
+    function restored(event: PageTransitionEvent) {
+      if (event.persisted) location.reload();
+    }
+    window.addEventListener("storage", sessionChanged);
+    window.addEventListener("pageshow", restored);
     window.addEventListener("profile-saved", changed);
     return () => {
       active = false;
       clearTimeout(timer);
+      window.removeEventListener("storage", sessionChanged);
+      window.removeEventListener("pageshow", restored);
       window.removeEventListener("profile-saved", changed);
     };
   }, []);

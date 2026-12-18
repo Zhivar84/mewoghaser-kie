@@ -6,6 +6,10 @@ import { pagination } from "./pages.mts";
 
 type CommonRow = Pick<Story, "id" | "body"> & {
   is_mine: boolean;
+  detached: boolean;
+  avatar: boolean;
+  coat: number;
+  extras: string[];
   child_count: number;
   nickname: string | null;
   created_at: Date;
@@ -28,6 +32,7 @@ function common(row: CommonRow) {
   return {
     id: row.id,
     isMine: row.is_mine,
+    ...(row.is_mine ? { anonymous: row.detached } : {}),
     author: { nickname: row.nickname },
     createdAt: row.created_at.toISOString(),
     reactions: { likes: row.likes, dislikes: row.dislikes, mine: row.reaction },
@@ -48,6 +53,9 @@ function asStory(row: StoryRow): Story {
 export function asComment(row: CommentRow): StoryComment {
   return {
     ...common(row),
+    ...(row.avatar && row.nickname
+      ? { avatar: { coat: row.coat, extras: row.extras } }
+      : {}),
     storyId: row.story_id,
     parentId: row.parent_id,
     text: row.body,
@@ -58,7 +66,7 @@ export function asComment(row: CommentRow): StoryComment {
 export function reads(app: FastifyInstance, sql: DB, secret: string) {
   const storySelect = (owner: string) => sql`
     SELECT p.id,p.created_at,p.title,p.body,p.category,p.tags,p.child_count,p.counts,
-      p.likes,p.dislikes,f.nickname,b.choice,r.reaction,(s.post_id IS NOT NULL) AS saved,
+      p.likes,p.dislikes,p.profile_id IS NULL AS detached,f.nickname,f.avatar,f.coat,f.extras,b.choice,r.reaction,(s.post_id IS NOT NULL) AS saved,
       p.votes AS rank,p.owner_id=${owner} AS is_mine
     FROM posts p
     LEFT JOIN profiles f ON f.owner_id=p.profile_id
@@ -113,7 +121,7 @@ export function reads(app: FastifyInstance, sql: DB, secret: string) {
     const { after, finish } = pagination(secret, ["my-comments", req.owner], q);
     const rows = await sql<Ranked<CommentRow>[]>`
       SELECT p.id,p.story_id,p.parent_id,p.body,p.created_at,p.likes,p.dislikes,p.child_count,
-        true AS is_mine,f.nickname,r.reaction,0 AS rank
+        true AS is_mine,p.profile_id IS NULL AS detached,f.nickname,f.avatar,f.coat,f.extras,r.reaction,0 AS rank
       FROM posts p
       JOIN posts story ON story.id=p.story_id AND NOT story.hidden
       LEFT JOIN posts parent ON parent.id=p.parent_id
@@ -155,7 +163,7 @@ export function reads(app: FastifyInstance, sql: DB, secret: string) {
             if (!target) missing();
             return tx<Ranked<CommentRow>[]>`
           SELECT p.id,p.story_id,p.parent_id,p.body,p.created_at,p.likes,p.dislikes,p.child_count,p.owner_id=${req.owner} AS is_mine,
-            f.nickname,r.reaction,${rank ?? sql`0`} AS rank
+            p.profile_id IS NULL AS detached,f.nickname,f.avatar,f.coat,f.extras,r.reaction,${rank ?? sql`0`} AS rank
           FROM posts p
           LEFT JOIN profiles f ON f.owner_id=p.profile_id
           LEFT JOIN reactions r ON r.post_id=p.id AND r.owner_id=${req.owner}

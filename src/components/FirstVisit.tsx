@@ -56,3 +56,11 @@ export function welcomeDestination() {
   }
   return null;
 }
+
+export function clearWelcomeDestination() {
+  try {
+    sessionStorage.removeItem(destination);
+  } catch {
+    /* Storage is optional. */
+  }
+}

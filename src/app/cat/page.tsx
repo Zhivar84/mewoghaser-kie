@@ -1,6 +1,7 @@
 "use client";
 import { connected, problem } from "@/lib/client";
-import { LiveActivity } from "@/components/LiveFeed";
+import { Account } from "./Account";
+import { LiveActivity } from "./LiveActivity";
 import { Rewards } from "@/components/Rewards";
 import { limits } from "@/lib/stories";
 import { useState, useRef, useEffect } from "react";
@@ -177,16 +178,14 @@ export default function Room() {
             />
             نوشته‌های جدیدم پیش‌فرض ناشناس باشن
           </label>
-          {!connected && (
-            <label className="flex items-center gap-2 my-4 text-sm">
-              <input
-                type="checkbox"
-                checked={cat.avatar}
-                onChange={(e) => change({ avatar: e.target.checked })}
-              />
-              آواتار نظرها و پاسخ‌هام همین پیشی باشه
-            </label>
-          )}
+          <label className="flex items-center gap-2 my-4 text-sm">
+            <input
+              type="checkbox"
+              checked={cat.avatar}
+              onChange={(e) => change({ avatar: e.target.checked })}
+            />
+            آواتار نظرها و پاسخ‌های با نامم همین پیشی باشه
+          </label>
           <button
             className={styles.save}
             disabled={saving}
@@ -220,7 +219,15 @@ export default function Room() {
           </p>
         </section>
       </div>
-      {!destination && connected && <LiveActivity />}
+      {!destination && connected && (
+        <>
+          <LiveActivity />
+          <Rewards owner="current" full />
+        </>
+      )}
+      {connected && (
+        <Account key={String(!!destination)} welcome={!!destination} />
+      )}
       {!destination && !connected && saved.profileId && (
         <>
           <Activity

@@ -375,3 +375,67 @@ test("bulk erasure subtracts a thread only once even if the owner also replied",
   assert.equal((await b("GET", path)).commentCount, 1);
   assert.equal((await b("GET", "/me/comments")).items.length, 1);
 });
+
+test("owner edits detach identity permanently and hidden content leaves stats", async () => {
+  const a = user(),
+    b = user();
+  await a("PUT", "/me/profile", profile);
+  const { id } = await a("POST", "/stories", story, 201);
+  const url = "/stories/" + id;
+  const edit = { title: "عنوان جدید", body: "متن تازه", anonymous: true };
+  await b("PUT", url, edit, 404);
+  await a("PUT", url, edit, 204);
+  await a("PUT", url, { ...edit, anonymous: false }, 204);
+  const result = await b("GET", url);
+  assert.equal(result.title, edit.title);
+  assert.equal(result.author.nickname, null);
+  const note = await a("POST", url + "/comments", root, 201);
+  assert.equal(note.avatar.coat, 1);
+  await b("PUT", "/comments/" + note.id, { text: "تغییر" }, 404);
+  await a(
+    "PUT",
+    "/comments/" + note.id,
+    { text: "تغییر", anonymous: true },
+    204,
+  );
+  const updated = (await b("GET", url + "/comments")).items[0];
+  assert.equal(updated.text, "تغییر");
+  assert.equal(updated.avatar, undefined);
+  await a("PUT", url + "/reaction", { reaction: "like" });
+  await b("PUT", url + "/reaction", { reaction: "like" });
+  await b("PUT", "/comments/" + note.id + "/reaction", { reaction: "like" });
+  await a("PUT", url + "/vote", { choice: "GIRL" });
+  assert.deepEqual(await a("GET", "/me/stats"), {
+    stories: 1,
+    comments: 1,
+    votes: 1,
+    likes: 2,
+  });
+  await a("DELETE", url, undefined, 204);
+  assert.deepEqual(await a("GET", "/me/stats"), {
+    stories: 0,
+    comments: 0,
+    votes: 0,
+    likes: 0,
+  });
+});
+test("daily progress follows recovery, counts distinct activities once and is erased", async () => {
+  const a = user(),
+    b = user();
+  await a("GET", "/me");
+  const key = randomUUID();
+  const { id } = await a("POST", "/stories", story, 201, key);
+  await a("POST", "/stories", story, 201, key);
+  assert.equal((await a("GET", "/me/progress")).days, 0);
+  await a("PUT", "/stories/" + id + "/saved", { saved: true });
+  await a("PUT", "/stories/" + id + "/vote", { choice: "BOTH" });
+  const earned = await a("GET", "/me/progress");
+  assert.equal(earned.days, 1);
+  assert.equal(earned.today.length, 3);
+  assert.equal((await b("GET", "/me/progress")).days, 0);
+  const { code } = await a("POST", "/me/recovery");
+  await b("POST", "/recover", { code, replaceSession: true }, 204);
+  assert.deepEqual(await b("GET", "/me/progress"), earned);
+  await b("DELETE", "/me", { confirm: "DELETE" }, 204);
+  assert.equal((await b("GET", "/me/progress")).days, 0);
+});

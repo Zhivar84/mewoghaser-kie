@@ -8,6 +8,7 @@ import { Byline } from "./Byline";
 import { useCat } from "./catProfile";
 import { reward } from "./rewardEvents";
 import { MessageCircle, Send, ReportCat, ReplyCat } from "./CatIcons";
+import { Mascot } from "./Companion";
 import { VoteCat } from "./CatReaction";
 
 export function ReportForm({
@@ -191,6 +192,18 @@ function Note({ item, added }: { item: StoryComment; added: () => void }) {
   }
   return (
     <div className="border-s-2 ps-3 border-[var(--border-warm)] text-sm">
+      {item.avatar && (
+        <span className="inline-block w-10 align-middle">
+          <Mascot
+            pose="rest"
+            cat={{
+              ...item.avatar,
+              avatar: true,
+              name: item.author.nickname ?? "",
+            }}
+          />
+        </span>
+      )}
       <bdi className="font-bold">{item.author.nickname || "گربهٔ ناشناس"}</bdi>
       <p className="whitespace-pre-wrap [overflow-wrap:anywhere] leading-7">
         {item.text}

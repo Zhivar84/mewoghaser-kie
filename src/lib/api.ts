@@ -27,6 +27,7 @@ export type Story = Omit<StoryInput, "nickname"> & {
 };
 export type CommentInput = { text: string; parentId: string | null; anonymous?: boolean };
 export type StoryComment = CommentInput & {
+ avatar?:Pick<Profile,"coat"|"extras">;
   isMine: boolean;
   replyCount: number;
   id: string;

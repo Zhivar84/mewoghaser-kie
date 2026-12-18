@@ -1,4 +1,5 @@
 "use client";
+import { api, connected } from "@/lib/client";
 import { useEffect, useState } from "react";
 import { tasks, goal, type Task, type Progress } from "@/lib/rewards";
 import { loadRewards, reactionEvent, rewardsKey } from "./rewardEvents";
@@ -26,6 +27,33 @@ export function Rewards({
   const [state, setState] = useState<Progress>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
+    if (connected) {
+      let version = 0;
+      const syncRemote = () => {
+        const request = ++version;
+        api<Progress>("me/progress")
+          .then((next) => {
+            if (request === version) {
+              setState(next);
+              setFailed(false);
+            }
+          })
+          .catch(() => {
+            if (request === version) setFailed(true);
+          });
+      };
+      syncRemote();
+      const events = [reactionEvent, "pageshow", "focus"];
+      events.forEach((e) => window.addEventListener(e, syncRemote));
+      const tick = setInterval(() => {
+        if (!document.hidden) syncRemote();
+      }, 60000);
+      return () => {
+        version++;
+        clearInterval(tick);
+        events.forEach((e) => window.removeEventListener(e, syncRemote));
+      };
+    }
     let timer: number;
     function sync() {
       clearTimeout(timer);
@@ -96,7 +124,9 @@ export function Rewards({
       <p>
         {done
           ? "فردا یه مأموریت تازه داری."
-          : "تا نیمه‌شب دو کار متفاوت از این فهرست انجام بده."}
+          : connected
+            ? "تا نیمه‌شب تهران دو کار متفاوت از این فهرست انجام بده."
+            : "تا نیمه‌شب دو کار متفاوت از این فهرست انجام بده."}
       </p>
       <ul className={styles.tasks}>
         {(Object.keys(tasks) as Task[]).map((t) => (
@@ -127,7 +157,11 @@ export function Rewards({
               </li>
             ))}
           </ul>
-          <p>مدال‌ها و روزهای موفق فقط در همین مرورگر می‌مونن.</p>
+          <p>
+            {connected
+              ? "مدال‌ها در حسابت ذخیره می‌شن. شروع روز به وقت تهرانه."
+              : "مدال‌ها و روزهای موفق فقط در همین مرورگر می‌مونن."}
+          </p>
         </>
       )}
     </section>

@@ -1,3 +1,4 @@
+import { award } from "./activity.mts";
 import { withOwner } from "./identity.mts";
 import { submitOnce } from "./submissions.mts";
 import type { FastifyInstance } from "fastify";
@@ -50,6 +51,7 @@ export function writes(app: FastifyInstance, sql: DB) {
       INSERT INTO posts(owner_id,profile_id,title,body,category,tags)
       VALUES (${req.owner},(SELECT owner_id FROM profiles WHERE owner_id=${req.owner} AND NOT COALESCE(${data.anonymous ?? null}::boolean,anonymous,false)),
         ${data.title},${data.body},${data.category},${data.tags}) RETURNING id`;
+        await award(tx, req.owner, "story");
         return story.id as string;
       }),
     );
@@ -66,6 +68,7 @@ export function writes(app: FastifyInstance, sql: DB) {
         SELECT choice FROM ballots WHERE post_id=${id} AND owner_id=${req.owner}`;
       const counts: Poll["counts"] = story.counts;
       if (old?.choice !== choice) {
+        await award(tx, req.owner, "vote");
         if (old) counts[old.choice]--;
         counts[choice]++;
         await tx`INSERT INTO ballots VALUES (${id},${req.owner},${choice})
@@ -95,6 +98,7 @@ export function writes(app: FastifyInstance, sql: DB) {
           await tx`INSERT INTO reactions VALUES (${id},${req.owner},${reaction})
             ON CONFLICT (post_id,owner_id) DO UPDATE SET reaction=excluded.reaction`;
         }
+        if (reaction === "like") await award(tx, req.owner, "like");
         const change = (key: Reaction) =>
           Number(reaction === key) - Number(old?.reaction === key);
         const [row] =
@@ -111,9 +115,11 @@ export function writes(app: FastifyInstance, sql: DB) {
       const [story] =
         await tx`SELECT 1 FROM posts WHERE id=${id} AND story_id IS NULL AND NOT hidden FOR SHARE`;
       if (!story) input.missing();
-      if (saved)
-        await tx`INSERT INTO bookmarks VALUES (${req.owner},${id}) ON CONFLICT DO NOTHING`;
-      else
+      if (saved) {
+        const [added] =
+          await tx`INSERT INTO bookmarks VALUES (${req.owner},${id}) ON CONFLICT DO NOTHING RETURNING post_id`;
+        if (added) await award(tx, req.owner, "save");
+      } else
         await tx`DELETE FROM bookmarks WHERE owner_id=${req.owner} AND post_id=${id}`;
       return { saved };
     });
@@ -139,12 +145,13 @@ export function writes(app: FastifyInstance, sql: DB) {
             await tx`INSERT INTO posts(owner_id,profile_id,body,story_id,parent_id)
           VALUES (${req.owner},(SELECT owner_id FROM profiles WHERE owner_id=${req.owner} AND NOT COALESCE(${anonymous ?? null}::boolean,anonymous,false)),
             ${text},${id},${parentId}) RETURNING id`;
+          await award(tx, req.owner, "comment");
           return created.id as string;
         },
       );
       const [row] = await tx<CommentRow[]>`
         SELECT c.id,c.body,c.story_id,c.parent_id,c.created_at,c.likes,c.dislikes,c.child_count,
-          true AS is_mine,f.nickname,r.reaction FROM posts c
+          true AS is_mine,c.profile_id IS NULL AS detached,f.avatar,f.coat,f.extras,f.nickname,r.reaction FROM posts c
         LEFT JOIN profiles f ON f.owner_id=c.profile_id
         LEFT JOIN reactions r ON r.post_id=c.id AND r.owner_id=${req.owner}
         WHERE c.id=${commentId} AND c.owner_id=${req.owner} AND NOT c.hidden

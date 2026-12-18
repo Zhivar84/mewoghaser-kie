@@ -1,11 +1,12 @@
 "use client";
+import { Rewards } from "./Rewards";
 import { StoryQuest } from "./StoryQuest";
 import { useState } from "react";
 import { api, problem } from "@/lib/client";
-import type { Story, StoryComment, Poll, Reactions } from "@/lib/api";
+import type { Story, Poll, Reactions } from "@/lib/api";
 import { categories } from "@/lib/stories";
 import { searchable } from "@/lib/discovery";
-import Link from "./AppLink";
+
 import { StoryCardPreview } from "./StoryCardPreview";
 import { Bookmark, PawPrint } from "./CatIcons";
 import { reward } from "./rewardEvents";
@@ -26,6 +27,7 @@ export function LiveFeed({
   const path = detail ? "stories/" + detail : "stories?" + query;
   return (
     <>
+      {!detail && !trending && <Rewards owner="current" />}
       {!detail && (
         <div className="filters">
           <label>
@@ -208,81 +210,5 @@ function LiveCard({
       />
       {error && <p role="alert">{error}</p>}
     </div>
-  );
-}
-
-export function LiveActivity() {
-  const [scope, choose] = useState("mine");
-  return (
-    <section
-      className="mb-5 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-warm)] p-4"
-      aria-label="فعالیت‌های من"
-    >
-      <h2 className="font-bold mb-3">فعالیت‌های من</h2>
-      <div className="filters">
-        {[
-          ["mine", "داستان‌های من"],
-          ["comments", "نظرهای من"],
-          ["voted", "رأی‌های من"],
-          ["liked", "لایک‌های من"],
-        ].map(([value, label]) => (
-          <button
-            key={value}
-            aria-pressed={scope === value}
-            onClick={() => choose(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <History key={scope} scope={scope} />
-    </section>
-  );
-}
-function History({ scope }: { scope: string }) {
-  const { items, set, controls } = useList<Story | StoryComment>(
-    scope === "comments" ? "me/comments" : "stories?scope=" + scope,
-  );
-  const [error, warn] = useState("");
-  async function remove(row: Story | StoryComment) {
-    const comment = "storyId" in row;
-    if (
-      !confirm(
-        comment
-          ? "این نظر حذف بشه؟ پاسخ‌ها هم از دید عموم پنهان می‌شن."
-          : "این داستان حذف بشه؟ نظرها هم از دید عموم پنهان می‌شن.",
-      )
-    )
-      return;
-    try {
-      await api((comment ? "comments/" : "stories/") + row.id, "DELETE");
-      set((old) => old.filter((i) => i.id !== row.id));
-    } catch (e) {
-      warn(problem(e));
-    }
-  }
-  return (
-    <>
-      {items.map((row) => (
-        <div
-          key={row.id}
-          className="flex items-center justify-between gap-2 py-2 text-sm"
-        >
-          <Link
-            className="underline [overflow-wrap:anywhere]"
-            href={"/stories/" + ("storyId" in row ? row.storyId : row.id)}
-          >
-            {"text" in row ? row.text : row.title}
-          </Link>
-          {row.isMine && (
-            <button className="cat-secondary" onClick={() => remove(row)}>
-              حذف
-            </button>
-          )}
-        </div>
-      ))}
-      {error && <p role="alert">{error}</p>}
-      {controls}
-    </>
   );
 }
