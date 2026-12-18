@@ -7,7 +7,10 @@ export function readStories(): StoryPreviewItem[] {
 }
 
 export function addStory(
-  input: Pick<StoryPreviewItem, "title" | "body" | "tag" | "profileId">,
+  input: Pick<
+    StoryPreviewItem,
+    "title" | "body" | "tag" | "profileId" | "anonymous"
+  >,
 ) {
   const story: StoryPreviewItem = {
     ...input,
@@ -23,5 +26,9 @@ export function addStory(
     },
     comments: [],
   };
-  sessionStorage.setItem(key, JSON.stringify([story, ...readStories()]));
+  writeStories([story, ...readStories()]);
+}
+
+export function writeStories(stories: StoryPreviewItem[]) {
+  sessionStorage.setItem(key, JSON.stringify(stories));
 }

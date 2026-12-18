@@ -28,6 +28,7 @@ export type StoryInput = {
   category: Category;
   tags: string[];
   nickname?: string;
+  anonymous?: boolean;
 };
 
 export function storyInput(

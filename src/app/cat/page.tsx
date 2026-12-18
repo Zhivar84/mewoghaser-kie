@@ -12,6 +12,7 @@ import { Mascot } from "@/components/Companion";
 import { PawPrint } from "@/components/CatIcons";
 import { welcomeDestination } from "@/components/FirstVisit";
 import { CommunityRules } from "@/components/CommunityRules";
+import { Activity } from "./Activity";
 import styles from "./room.module.css";
 
 export default function Room() {
@@ -44,147 +45,174 @@ export default function Room() {
     change({ extras: cat.extras.includes(item) ? next : [...next, item] });
   }
   return (
-    <div className={styles.room}>
-      {destination && (
-        <header className={styles.welcome}>
-          <div>
-            <h1 className="text-xl font-bold">به «میوقصر کیه» خوش اومدی!</h1>
-            <p>توی «پیشی من» می‌تونی با یه اسم مستعار پروفایل بسازی.</p>
-            <p>
-              مسئولیت اطلاعاتی که منتشر می‌کنی با خودته. مشخصات شخصی خودت و بقیه
-              رو ننویس.
-            </p>
-          </div>
-          <button onClick={() => window.location.replace(destination)}>
-            ادامه بدون پروفایل
-          </button>
-        </header>
+    <>
+      {!destination && saved.profileId && (
+        <Activity
+          key={saved.profileId}
+          owner={saved.profileId}
+          name={saved.name}
+        />
       )}
-      <section className={styles.preview}>
-        {!destination && <h1 className="text-xl font-bold mb-4">پیشی من</h1>}
-        <div className={styles.stage}>
-          <b>
-            <bdi>{cat.name.trim() || "پیشی"}</bdi>
-          </b>
-          <button
-            aria-label="ناز کردن پیشی"
-            className={styles.cat}
-            data-action={pose}
-            onClick={() => play("love")}
-          >
-            <Mascot key={hits} cat={cat} pose={pose} />
-          </button>
-          <button
-            className={styles.ball}
-            aria-label="بازی با توپ"
-            onClick={() => play("jump")}
-            style={{ left: [10, 75, 18, 68, 43][hits % 5] + "%" }}
-          >
-            <svg
-              viewBox="0 0 16 16"
-              shapeRendering="crispEdges"
-              aria-hidden="true"
-            >
-              <path
-                fill="#b33358"
-                d="M5 1h6v2h2v2h2v6h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z"
-              />
-              <path fill="#ff8395" d="M5 3h6v2h2v5h-2v2H5v-2H3V5h2z" />
-              <path fill="#ffe5ab" d="M3 9h3V7h3V5h3v2h-2v2H7v2H3z" />
-            </svg>
-          </button>
-        </div>
-        <p className="text-sm leading-7 mt-3">
-          پیشی رو ناز کن یا برای بازی روی توپ بزن.
-        </p>
-        <p aria-live="polite" className="text-sm text-[var(--accent-primary)]">
-          {hits > 0 && hits.toLocaleString("fa-IR") + " بار پرید!"}
-        </p>
-        <CommunityRules expanded={!!destination} />
-      </section>
-      <section>
-        <label>
-          نام مستعار پیشی (اختیاری)
-          <input
-            aria-describedby="cat-name-hint"
-            maxLength={limits.nickname}
-            autoComplete="off"
-            placeholder="مثلاً دارچین"
-            value={cat.name}
-            onChange={(e) => change({ name: e.target.value })}
-          />
-        </label>
-        <small id="cat-name-hint" className="block leading-6">
-          اسم واقعی‌ت رو ننویس. این اسم کنار داستان‌ها، نظرها و پاسخ‌های این
-          پروفایل میاد. اگه تغییرش بدی، نوشته‌های قبلی هم با اسم تازه نشون داده
-          می‌شن. اگه خالی بذاری، «گربهٔ ناشناس» دیده می‌شه.
-        </small>
-        <fieldset>
-          <legend>رنگ و طرح</legend>
-          {coats.map(([title, color], i) => (
-            <button
-              key={title}
-              aria-pressed={cat.coat === i}
-              onClick={() => change({ coat: i })}
-            >
-              <span
-                style={{
-                  background:
-                    i === 4
-                      ? "linear-gradient(120deg,#ffb55e 33%,#fff 33% 66%,#655569 66%)"
-                      : i === 5
-                        ? "repeating-linear-gradient(45deg,#e6bb96 0 4px,#7a4846 4px 7px)"
-                        : color,
-                }}
-              />
-              {title}
+      <div
+        className={styles.room}
+        id="customize"
+        style={{ scrollMarginTop: 100 }}
+      >
+        {destination && (
+          <header className={styles.welcome}>
+            <div>
+              <h1 className="text-xl font-bold">به «میوقصر کیه» خوش اومدی!</h1>
+              <p>توی «پیشی من» می‌تونی با یه اسم مستعار پروفایل بسازی.</p>
+              <p>
+                مسئولیت اطلاعاتی که منتشر می‌کنی با خودته. مشخصات شخصی خودت و
+                بقیه رو ننویس.
+              </p>
+            </div>
+            <button onClick={() => window.location.replace(destination)}>
+              ادامه بدون پروفایل
             </button>
-          ))}
-        </fieldset>
-        <fieldset>
-          <legend>وسایل پیشی</legend>
-          {extras.map((x) => (
+          </header>
+        )}
+        <section className={styles.preview}>
+          {!destination && !saved.profileId && (
+            <h1 className="text-xl font-bold mb-4">پیشی من</h1>
+          )}
+          <div className={styles.stage}>
+            <b>
+              <bdi>{cat.name.trim() || "پیشی"}</bdi>
+            </b>
             <button
-              key={x}
-              aria-pressed={cat.extras.includes(x)}
-              onClick={() => wear(x)}
+              aria-label="ناز کردن پیشی"
+              className={styles.cat}
+              data-action={pose}
+              onClick={() => play("love")}
             >
-              {x}
+              <Mascot key={hits} cat={cat} pose={pose} />
             </button>
-          ))}
-        </fieldset>
-        <label className="flex items-center gap-2 my-4 text-sm">
-          <input
-            type="checkbox"
-            checked={cat.avatar}
-            onChange={(e) => change({ avatar: e.target.checked })}
-          />
-          آواتار نظرها و پاسخ‌هام همین پیشی باشه
-        </label>
-        <button
-          className={styles.save}
-          onClick={() => {
-            try {
-              saveCat({ ...cat, name: cat.name.trim() });
-              if (destination) {
-                window.location.replace(destination);
-                return;
+            <button
+              className={styles.ball}
+              aria-label="بازی با توپ"
+              onClick={() => play("jump")}
+              style={{ left: [10, 75, 18, 68, 43][hits % 5] + "%" }}
+            >
+              <svg
+                viewBox="0 0 16 16"
+                shapeRendering="crispEdges"
+                aria-hidden="true"
+              >
+                <path
+                  fill="#b33358"
+                  d="M5 1h6v2h2v2h2v6h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z"
+                />
+                <path fill="#ff8395" d="M5 3h6v2h2v5h-2v2H5v-2H3V5h2z" />
+                <path fill="#ffe5ab" d="M3 9h3V7h3V5h3v2h-2v2H7v2H3z" />
+              </svg>
+            </button>
+          </div>
+          <p className="text-sm leading-7 mt-3">
+            پیشی رو ناز کن یا برای بازی روی توپ بزن.
+          </p>
+          <p
+            aria-live="polite"
+            className="text-sm text-[var(--accent-primary)]"
+          >
+            {hits > 0 && hits.toLocaleString("fa-IR") + " بار پرید!"}
+          </p>
+          <CommunityRules expanded={!!destination} />
+        </section>
+        <section>
+          <label>
+            نام مستعار پیشی (اختیاری)
+            <input
+              aria-describedby="cat-name-hint"
+              maxLength={limits.nickname}
+              autoComplete="off"
+              placeholder="مثلاً دارچین"
+              value={cat.name}
+              onChange={(e) => change({ name: e.target.value })}
+            />
+          </label>
+          <small id="cat-name-hint" className="block leading-6">
+            اسم واقعی‌ت رو ننویس. این اسم کنار داستان‌ها، نظرها و پاسخ‌های این
+            پروفایل میاد مگر اینکه ناشناس بنویسی. اگه تغییرش بدی، نوشته‌های قبلی
+            هم با اسم تازه نشون داده می‌شن. اگه خالی بذاری، «گربهٔ ناشناس» دیده
+            می‌شه.
+          </small>
+          <fieldset>
+            <legend>رنگ و طرح</legend>
+            {coats.map(([title, color], i) => (
+              <button
+                key={title}
+                aria-pressed={cat.coat === i}
+                onClick={() => change({ coat: i })}
+              >
+                <span
+                  style={{
+                    background:
+                      i === 4
+                        ? "linear-gradient(120deg,#ffb55e 33%,#fff 33% 66%,#655569 66%)"
+                        : i === 5
+                          ? "repeating-linear-gradient(45deg,#e6bb96 0 4px,#7a4846 4px 7px)"
+                          : color,
+                  }}
+                />
+                {title}
+              </button>
+            ))}
+          </fieldset>
+          <fieldset>
+            <legend>وسایل پیشی</legend>
+            {extras.map((x) => (
+              <button
+                key={x}
+                aria-pressed={cat.extras.includes(x)}
+                onClick={() => wear(x)}
+              >
+                {x}
+              </button>
+            ))}
+          </fieldset>
+          <label className="flex items-center gap-2 my-4 text-sm">
+            <input
+              type="checkbox"
+              checked={cat.anonymous ?? false}
+              onChange={(e) => change({ anonymous: e.target.checked })}
+            />
+            نوشته‌های جدیدم پیش‌فرض ناشناس باشن
+          </label>
+          <label className="flex items-center gap-2 my-4 text-sm">
+            <input
+              type="checkbox"
+              checked={cat.avatar}
+              onChange={(e) => change({ avatar: e.target.checked })}
+            />
+            آواتار نظرها و پاسخ‌هام همین پیشی باشه
+          </label>
+          <button
+            className={styles.save}
+            onClick={() => {
+              try {
+                saveCat({ ...cat, name: cat.name.trim() });
+                if (destination) {
+                  window.location.replace(destination);
+                  return;
+                }
+                edit(null);
+                message("تغییرات روی این دستگاه ذخیره شد.");
+                play("love");
+              } catch {
+                message("مرورگر اجازهٔ ذخیره نمی‌ده.");
               }
-              edit(null);
-              message("تغییرات روی این دستگاه ذخیره شد.");
-              play("love");
-            } catch {
-              message("مرورگر اجازهٔ ذخیره نمی‌ده.");
-            }
-          }}
-        >
-          <PawPrint />
-          {destination ? "ذخیرهٔ پیشی و ادامه" : "ذخیرهٔ تغییرات"}
-        </button>
-        <p role="status" className="text-sm mt-2">
-          {status}
-        </p>
-      </section>
-    </div>
+            }}
+          >
+            <PawPrint />
+            {destination ? "ذخیرهٔ پیشی و ادامه" : "ذخیرهٔ تغییرات"}
+          </button>
+          <p role="status" className="text-sm mt-2">
+            {status}
+          </p>
+        </section>
+      </div>
+    </>
   );
 }

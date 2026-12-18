@@ -15,6 +15,8 @@ const muted = "text-xs font-normal text-[var(--text-muted)]";
 
 export function StoryForm() {
   const cat = useCat();
+  const [privateChoice, setPrivateChoice] = useState<boolean>();
+  const anonymous = privateChoice ?? cat.anonymous ?? false;
   const preview = !!process.env.NEXT_PUBLIC_BASE_PATH;
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -30,7 +32,7 @@ export function StoryForm() {
       new FormData(event.currentTarget),
       title,
       body,
-      cat.profileId ? cat.name : undefined,
+      cat.profileId && !anonymous ? cat.name : undefined,
     );
     if (!input) {
       setError("عنوان، متن و موضوع داستان رو بررسی کن.");
@@ -45,11 +47,15 @@ export function StoryForm() {
           body: input.body,
           tag: input.category,
           profileId: cat.profileId,
+          anonymous,
         });
         setStatus("sent");
         return;
       }
-      const problem = await submitStory(input);
+      const problem = await submitStory({
+        ...input,
+        anonymous: anonymous || !cat.profileId,
+      });
       if (!problem) {
         setStatus("sent");
         return;
@@ -89,7 +95,7 @@ export function StoryForm() {
         disabled={status === "sending"}
         className="min-w-0 space-y-5 text-sm font-bold"
       >
-        <Byline cat={cat} />
+        <Byline cat={cat} anonymous={anonymous} onChange={setPrivateChoice} />
         <label className="block">
           عنوان داستان
           <span aria-hidden className={muted + " float-left"}>

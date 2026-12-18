@@ -1,4 +1,6 @@
 "use client";
+import { likeKeyFor, voteKey } from "./activity";
+import { useCat } from "./catProfile";
 import { readStored } from "./readStored";
 import { celebrateVote } from "./Companion";
 
@@ -40,8 +42,9 @@ export function StoryCardPreview({
   detail,
 }: Props) {
   const { id, title, body, tag, timeAgo, initialVotes, comments } = story;
-  const key = "mewoghaser-kie:vote:" + id;
-  const likeKey = "mewoghaser-kie:like:" + id;
+  const cat = useCat();
+  const key = voteKey(id, cat.profileId);
+  const likeKey = likeKeyFor(id);
   const [rating, setRating] = useState<1 | 0 | -1>(0);
   useEffect(() => {
     function syncLike() {
