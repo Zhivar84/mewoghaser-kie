@@ -47,21 +47,6 @@ export default function Room() {
   }
   return (
     <>
-      {!destination && saved.profileId && (
-        <>
-          {" "}
-          <Rewards
-            full
-            owner={saved.profileId}
-            key={"medals" + saved.profileId}
-          />{" "}
-          <Activity
-            key={saved.profileId}
-            owner={saved.profileId}
-            name={saved.name}
-          />
-        </>
-      )}
       <div
         className={styles.room}
         id="customize"
@@ -222,6 +207,20 @@ export default function Room() {
           </p>
         </section>
       </div>
+      {!destination && saved.profileId && (
+        <>
+          <Rewards
+            full
+            owner={saved.profileId}
+            key={"medals" + saved.profileId}
+          />
+          <Activity
+            key={saved.profileId}
+            owner={saved.profileId}
+            name={saved.name}
+          />
+        </>
+      )}
     </>
   );
 }

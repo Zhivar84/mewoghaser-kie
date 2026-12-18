@@ -63,6 +63,12 @@ export function Rewards({
       events.forEach((e) => window.removeEventListener(e, sync));
     };
   }, [owner, full]);
+  const ready = !!state && !failed;
+  useEffect(() => {
+    if (full && ready && window.location.hash === "#medals") {
+      document.getElementById("medals")?.scrollIntoView();
+    }
+  }, [full, ready]);
   if (failed)
     return <p role="status">دسترسی به مدال‌ها در این مرورگر ممکن نیست.</p>;
   if (!state) return null;
