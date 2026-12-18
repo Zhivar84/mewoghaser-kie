@@ -571,7 +571,7 @@ select {
     padding-inline: 1px;
   }
 }
-@media (min-width: 721px) and (max-width: 1000px) {
+@media (min-width: 721px) and (max-width: 1119px) {
   .navigation a {
     padding-inline: 6px;
     gap: 3px;
@@ -582,5 +582,20 @@ select {
   }
   .navigation svg {
     width: 24px;
+  }
+}
+
+@media (min-width: 721px) {
+  .navigation a {
+    padding-inline: clamp(3px, calc(6vw - 40px), 10px);
+    white-space: nowrap;
+  }
+}
+@media (min-width: 721px) and (max-width: 800px) {
+  .navigation a {
+    flex-direction: column;
+    min-width: 70px;
+    font-size: 12px;
+    padding-block: 4px;
   }
 }

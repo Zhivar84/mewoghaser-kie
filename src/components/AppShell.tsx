@@ -6,6 +6,7 @@ import Link from "@/components/AppLink";
 import { usePathname } from "next/navigation";
 import {
   PawPrint,
+  SupportCat,
   Flame,
   Home,
   Moon,
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { href: "/submit", label: "روایت ناشناس", icon: PenLine, primary: true },
   { href: "/trending", label: "داغ‌ترین‌ها", icon: Flame },
   { href: "/cat", label: "پیشی من", icon: PawPrint },
+  { href: "/support", label: "پشتیبانی", icon: SupportCat },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
