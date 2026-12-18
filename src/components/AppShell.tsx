@@ -4,7 +4,14 @@ import { Companion } from "./Companion";
 import { PixelCat } from "./PixelCat";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, Home, Moon, PenLine, Sun } from "@/components/CatIcons";
+import {
+  PawPrint,
+  Flame,
+  Home,
+  Moon,
+  PenLine,
+  Sun,
+} from "@/components/CatIcons";
 import type { ReactNode } from "react";
 import { useTheme } from "./ThemeProvider";
 
@@ -12,6 +19,7 @@ const NAV_ITEMS = [
   { href: "/", label: "داستان‌ها", icon: Home },
   { href: "/submit", label: "روایت ناشناس", icon: PenLine, primary: true },
   { href: "/trending", label: "داغ‌ترین‌ها", icon: Flame },
+  { href: "/cat", label: "پیشی من", icon: PawPrint },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {

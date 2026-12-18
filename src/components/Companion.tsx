@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "./ThemeProvider";
 import { PawPrint } from "./CatIcons";
+import { coats, useCat, type CatProfile } from "./catProfile";
 import styles from "./Companion.module.css";
 
 type Pose = "rest" | "walk" | "sleep" | "write" | "jump" | "love";
@@ -10,7 +11,19 @@ export function celebrateVote() {
   window.dispatchEvent(new Event("tobego:vote"));
 }
 
-function Mascot({ pose, night }: { pose: Pose; night: boolean }) {
+export function Mascot({
+  pose,
+  night = false,
+  cat,
+}: {
+  pose: Pose;
+  night?: boolean;
+  cat: CatProfile;
+}) {
+  const [, fur, stripe] = coats[cat.coat];
+  const has = (item: string) => cat.extras.includes(item);
+  const cap = has("کلاه");
+  const crown = has("تاج");
   const asleep = pose === "sleep";
   const happy = pose === "love" || pose === "jump";
   return (
@@ -25,15 +38,15 @@ function Mascot({ pose, night }: { pose: Pose; night: boolean }) {
         <g transform={asleep ? "translate(0 6)" : "translate(0 0)"}>
           <g className={styles.tail}>
             <path d="M25 25h5v-2h1v-8h2v-2h4v2h1v4h-3v6h-2v3h-8z" />
-            <path
-              fill="#ffb55e"
-              d="M26 26h5v-2h1v-8h2v-2h2v2h1v2h-3v6h-2v3h-6z"
-            />
-            <path fill="#ca6739" d="M32 20h2v2h-2z" />
+            <path fill={fur} d="M26 26h5v-2h1v-8h2v-2h2v2h1v2h-3v6h-2v3h-6z" />
+            <path fill={stripe} d="M32 20h2v2h-2z" />
           </g>
           <path d="M10 19h15v3h3v2h2v5H7v-6h3z" />
-          <path fill="#ffb55e" d="M10 21h14v2h3v2h2v3H8v-4h2z" />
+          <path fill={fur} d="M10 21h14v2h3v2h2v3H8v-4h2z" />
           <path fill="#fff1d2" d="M12 21h8v7h-8z" />
+          {cat.coat === 5 && (
+            <path fill={stripe} d="M22 22h2v4h-2zm4 2h2v3h-2z" />
+          )}
           {!asleep &&
             [8, 16, 24].map((x, i) => (
               <g key={x} className={i === 1 ? styles.stepB : styles.stepA}>
@@ -47,16 +60,29 @@ function Mascot({ pose, night }: { pose: Pose; night: boolean }) {
           >
             <path d="M5 6h4v2h3v2h8V8h3V6h4v10h2v5h-2v2h-4v2H9v-2H5v-2H3v-5h2z" />
             <path
-              fill="#ffb55e"
+              fill={fur}
               d="M6 8h2v1h3v2h10V9h3V8h2v9h2v3h-2v2h-4v2H10v-2H6v-2H4v-3h2z"
             />
-            <path fill="#cc6634" d="M12 11h2v3h-2zm3 0h2v4h-2zm3 0h2v3h-2z" />
+            {cat.coat === 4 && (
+              <>
+                <path fill={stripe} d="M6 8h2v1h3v2h3v6h-3v2H5v-2h1z" />
+                <path fill="#655569" d="M21 11V9h3V8h2v9h-3v-2h-4v-4z" />
+              </>
+            )}
+            {cat.coat === 5 && (
+              <path
+                fill={stripe}
+                d="M6 14h4v1H6zm16 0h4v1h-4zM4 17h3v1H4zm21 0h3v1h-3z"
+              />
+            )}
+            <path fill={stripe} d="M12 11h2v3h-2zm3 0h2v4h-2zm3 0h2v3h-2z" />
             <path
               fill="#ff8090"
               d="M7 10h2v2H7zm16 0h2v2h-2zM6 19h4v2H6zm16 0h4v2h-4z"
             />
             <path fill="#fff4dd" d="M11 20h2v-2h6v2h2v3H11z" />
             <path
+              fill={cat.coat === 2 ? "#ffdf78" : undefined}
               className={styles.eyes}
               d={
                 asleep
@@ -67,7 +93,36 @@ function Mascot({ pose, night }: { pose: Pose; night: boolean }) {
               }
             />
             <path d="M15 19h2v2h-2zm-2 2h2v1h-2zm4 0h2v1h-2zM1 18h5v1H1zm25 0h5v1h-5z" />
-            {night && (
+            {has("عینک") && (
+              <path
+                stroke={cat.coat === 2 ? "#ffcf50" : "#452538"}
+                strokeWidth="1.3"
+                fill="none"
+                d="M6 15h8v5H6zm12 0h8v5h-8zm-4 2h4"
+              />
+            )}
+            {has("پاپیون") && (
+              <path
+                stroke="#562034"
+                fill="#ff5475"
+                d="M10 23h3v1h6v-1h3v5h-3v-1h-6v1h-3z"
+              />
+            )}
+            {crown && (
+              <path
+                stroke="#743e21"
+                fill="#ffce39"
+                d="M10 10V4l4 2 2-5 2 5 4-2v6z"
+              />
+            )}
+            {cap && (
+              <path
+                stroke="#452538"
+                fill="#58c9b4"
+                d="M6 11V8h4V5h3V3h8v2h2v4h4v2z"
+              />
+            )}
+            {night && !cap && !crown && (
               <g stroke="#452538" strokeWidth="1">
                 <path fill="#9582e0" d="M8 10V7h3V4h4V2h10v2h4v4h-4V6h-3v4z" />
                 <path fill="#fff3cd" d="M7 9h17v3H7zm20-2h4v4h-4z" />
@@ -98,6 +153,7 @@ function Mascot({ pose, night }: { pose: Pose; night: boolean }) {
 }
 
 export function Companion() {
+  const cat = useCat();
   const { theme } = useTheme();
   const [hidden, setHidden] = useState(false);
   const [pose, setPose] = useState<Pose>("rest");
@@ -203,12 +259,13 @@ export function Companion() {
       </button>
       {!hidden && (
         <button
+          title={cat.name || "پیشی من"}
           aria-label="نوازش گربهٔ همراه"
           className={styles.pet}
           data-pose={pose}
           onClick={() => window.dispatchEvent(new Event("tobego:pet"))}
         >
-          <Mascot key={beat} pose={pose} night={theme === "dark"} />
+          <Mascot cat={cat} key={beat} pose={pose} night={theme === "dark"} />
         </button>
       )}
     </>

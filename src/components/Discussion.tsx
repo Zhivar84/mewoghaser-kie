@@ -5,7 +5,8 @@ import { MessageCircle, X } from "@/components/CatIcons";
 import { PixelCat } from "./PixelCat";
 
 import { VoteCat } from "./CatReaction";
-import { celebrateVote } from "./Companion";
+import { useCat } from "./catProfile";
+import { Mascot, celebrateVote } from "./Companion";
 type Rating = 1 | -1;
 type Note = { nickname?: string; text: string; parent: number | null };
 export function Discussion({
@@ -15,6 +16,7 @@ export function Discussion({
   id: string;
   comments: string[];
 }) {
+  const cat = useCat();
   const key = "tobego:notes:" + id;
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -78,7 +80,13 @@ export function Discussion({
   function renderNote(note: Note, i: number) {
     return (
       <div key={i} className="flex items-start gap-2 my-3">
-        <PixelCat seed={id + i} size={32} />
+        {cat.avatar && i >= comments.length ? (
+          <span className="w-10 shrink-0">
+            <Mascot cat={cat} pose="rest" />
+          </span>
+        ) : (
+          <PixelCat seed={id + i} size={32} />
+        )}
         <div className="min-w-0 grow">
           <span className="text-xs font-bold">
             <bdi className="[overflow-wrap:anywhere]">

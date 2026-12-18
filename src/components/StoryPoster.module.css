@@ -1,0 +1,41 @@
+.dialog {
+  margin: auto;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  width: min(390px, 94vw);
+  max-height: 92dvh;
+  border: 1px solid var(--border-warm);
+}
+.dialog::backdrop {
+  background: #25101ac2;
+}
+.dialog canvas {
+  display: block;
+  width: min(100%, 32dvh);
+  height: auto;
+  margin: auto;
+  border-radius: 14px;
+  background: var(--bg-soft);
+}
+.tools {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tools a,
+.tools button {
+  flex: 1;
+  min-width: max-content;
+  border-radius: 12px;
+  padding: 12px 8px;
+  background: var(--bg-soft);
+  font-size: 13px;
+  text-align: center;
+  font-weight: 600;
+}
+.tools a {
+  background: #b33450;
+  color: white;
+}

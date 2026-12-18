@@ -252,8 +252,8 @@ select {
   min-height: 40px;
 }
 .filters button[aria-pressed="true"],
-.cat-meta button[aria-pressed="true"],
-.cat-meta button:hover,
+.cat-meta > button[aria-pressed="true"],
+.cat-meta > button:hover,
 .actions > button:hover {
   color: var(--accent-primary);
   background: var(--bg-soft);
@@ -264,14 +264,14 @@ select {
 .cat-meta svg:first-child {
   margin-left: 6px;
 }
-.cat-meta button {
+.cat-meta > button {
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
   border-radius: 12px;
 }
-.cat-meta button svg:first-child {
+.cat-meta > button svg:first-child {
   margin: 0;
 }
 .story {
@@ -494,5 +494,34 @@ select {
 @media (min-width: 721px) and (max-width: 1119px) {
   html {
     scroll-padding-top: 96px;
+  }
+}
+@media (max-width: 720px) {
+  .navigation {
+    gap: 0;
+  }
+  .navigation a {
+    padding-inline: 3px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 350px) {
+  .navigation a {
+    font-size: 10px;
+    padding-inline: 1px;
+  }
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+  .navigation a {
+    padding-inline: 6px;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .navigation {
+    gap: 2px;
+  }
+  .navigation svg {
+    width: 24px;
   }
 }

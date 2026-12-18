@@ -1,15 +1,10 @@
 "use client";
 import { celebrateVote } from "./Companion";
 
+import { StoryPoster } from "./StoryPoster";
 import { CatReaction, VoteCat } from "./CatReaction";
 import { useState, useEffect } from "react";
-import {
-  Crown,
-  Bookmark,
-  Share2,
-  ArrowLeft,
-  PawPrint,
-} from "@/components/CatIcons";
+import { Crown, Bookmark, ArrowLeft, PawPrint } from "@/components/CatIcons";
 
 type VerdictKey = "GIRL" | "BOY" | "BOTH" | "NOT_ENOUGH_INFO" | "NO_OPINION";
 
@@ -61,7 +56,6 @@ export function StoryCardPreview({
   const [selected, setSelected] = useState<VerdictKey | null>(null);
   const [pulse, setPulse] = useState(0);
   const [notice, setNotice] = useState("");
-  const [fallback, setFallback] = useState("");
   const [report, setReport] = useState(false);
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
@@ -78,30 +72,6 @@ export function StoryCardPreview({
   const total = Object.values(votes).reduce((a, b) => a + b, 0);
   const best = Math.max(...Object.values(votes));
   const url = "/stories/" + id;
-  async function share() {
-    const link = new URL(
-      process.env.NEXT_PUBLIC_BASE_PATH
-        ? process.env.NEXT_PUBLIC_BASE_PATH + url + "/"
-        : url,
-      window.location.origin,
-    ).href;
-    setNotice("");
-    setFallback("");
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, url: link });
-        return;
-      } catch (e) {
-        if (e instanceof Error && e.name === "AbortError") return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(link);
-      setNotice("لینک داستان کپی شد.");
-    } catch {
-      setFallback(link);
-    }
-  }
   function hide(value: boolean) {
     setHidden(value);
     setReport(false);
@@ -144,23 +114,24 @@ export function StoryCardPreview({
         <button onClick={toggle} aria-pressed={saved} aria-label="ذخیره داستان">
           <Bookmark size={26} />
         </button>
-        <button onClick={share} aria-label="اشتراک‌گذاری">
-          <Share2 size={26} />
-        </button>
+        <StoryPoster
+          data={{
+            id,
+            title,
+            body,
+            tag,
+            results: selected
+              ? VERDICT_OPTIONS.map(({ key, label }) => ({
+                  label,
+                  percent: Math.round((100 * votes[key]) / total),
+                }))
+              : [],
+          }}
+        />
       </div>
       <p role="status" className="text-sm">
         {notice}
       </p>
-      {fallback && (
-        <input
-          aria-label="لینک داستان برای کپی"
-          className="w-full border p-2"
-          dir="ltr"
-          readOnly
-          value={fallback}
-          onFocus={(e) => e.target.select()}
-        />
-      )}
       <Heading className="mt-4 mb-2 font-bold leading-8 sm:text-lg">
         {detail ? (
           title

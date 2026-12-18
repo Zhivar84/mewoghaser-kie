@@ -1,0 +1,136 @@
+.room {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 24px;
+  padding: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 24px;
+}
+.room section {
+  min-width: 0;
+}
+.stage {
+  position: relative;
+  overflow: hidden;
+  height: 310px;
+  background: linear-gradient(
+    180deg,
+    #ffddb0 0 70%,
+    #de916d 70% 73%,
+    #f7b990 73%
+  );
+  border-radius: 20px;
+  text-align: center;
+  padding: 20px;
+}
+.stage b {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #fff8e4;
+  color: #552937;
+  padding: 6px 16px;
+  border-radius: 20px;
+}
+.cat {
+  position: absolute;
+  width: 55%;
+  max-width: 190px;
+  left: 50%;
+  bottom: 16%;
+  transform: translateX(-50%);
+}
+.cat svg {
+  overflow: visible;
+}
+.ball {
+  position: absolute;
+  width: 46px;
+  bottom: 5%;
+  transition: left 0.28s steps(6);
+}
+.room input:not([type="checkbox"]) {
+  width: 100%;
+  display: block;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-warm);
+  margin: 7px 0;
+}
+.room small {
+  color: var(--text-muted);
+}
+.room fieldset {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.room legend {
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+.room fieldset button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  border: 1px solid var(--border-warm);
+  padding: 9px 11px;
+  border-radius: 12px;
+  min-height: 42px;
+}
+.room fieldset span {
+  height: 16px;
+  width: 16px;
+  border: 1px solid #a69287;
+  border-radius: 50%;
+}
+.room button[aria-pressed="true"] {
+  color: var(--accent-primary);
+  border-color: currentColor;
+  background: var(--bg-soft);
+}
+.save {
+  background: #b33450;
+  color: white;
+  border-radius: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 11px;
+  width: 100%;
+}
+@media (max-width: 720px) {
+  .room {
+    grid-template-columns: 1fr;
+    padding: 14px;
+    gap: 12px;
+  }
+  .stage {
+    height: 210px;
+    padding: 10px;
+  }
+  .cat {
+    max-width: 130px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cat[data-action="jump"] svg {
+    animation: pounce 0.65s steps(7);
+  }
+  @keyframes pounce {
+    45% {
+      transform: translateY(-42px) rotate(6deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ball {
+    transition: none;
+  }
+}
