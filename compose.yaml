@@ -1,12 +1,15 @@
 x-app: &app
   image: mewo:${RELEASE_TAG:-local}
-  build: .
+  build:
+    context: .
+    args:
+      MEWO_REGISTRY: ${MEWO_REGISTRY:-docker.io/library}
   restart: unless-stopped
   init: true
   security_opt: [no-new-privileges:true]
 services:
   db:
-    image: postgres:17-alpine
+    image: ${MEWO_REGISTRY:-docker.io/library}/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     command: ["postgres","-c","shared_buffers=48MB","-c","max_connections=30"]
     restart: unless-stopped
     environment:
@@ -65,7 +68,7 @@ services:
       timeout: 5s
       retries: 10
   edge:
-    image: caddy:2-alpine
+    image: ${MEWO_REGISTRY:-docker.io/library}/caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     restart: unless-stopped
     environment:
       SITE_HOST: ${SITE_HOST:?}
@@ -78,7 +81,7 @@ services:
       web: {condition: service_healthy}
     networks: [frontend,backend]
   backup:
-    image: postgres:17-alpine
+    image: ${MEWO_REGISTRY:-docker.io/library}/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     restart: unless-stopped
     entrypoint: ["/bin/sh","/backup.sh","daily"]
     environment:
