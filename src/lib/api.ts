@@ -1,6 +1,6 @@
 import type { Category, StoryInput, VerdictKey, Votes } from "./stories";
 
-// Proposed JSON representations. See docs/API.md for paths and authorization.
+// JSON representations. See docs/API.md for paths and authorization.
 export type Reaction = "like" | "dislike";
 export type Author = { nickname: string | null };
 export type Profile = Author & {
@@ -21,11 +21,14 @@ export type Story = Omit<StoryInput, "nickname"> & {
   createdAt: string;
   poll: Poll;
   reactions: Reactions;
+  isMine: boolean;
   commentCount: number;
   saved: boolean;
 };
 export type CommentInput = { text: string; parentId: string | null; anonymous?: boolean };
 export type StoryComment = CommentInput & {
+  isMine: boolean;
+  replyCount: number;
   id: string;
   storyId: string;
   author: Author;
@@ -35,9 +38,29 @@ export type StoryComment = CommentInput & {
 export type Page<T> = { items: T[]; nextCursor: string | null };
 export type ApiError = { error: { code: string; message: string } };
 export type FeedQuery = {
+  scope?: "mine" | "liked" | "voted";
   sort?: "latest" | "trending";
   category?: Category;
   saved?: boolean;
   cursor?: string;
   limit?: number;
 };
+
+export type ReportInput = {
+  targetType: "story" | "comment";
+  targetId: string;
+  reason: "privacy" | "harassment" | "spam" | "other";
+};
+export type PendingReport = ReportInput & {
+  id: string;
+  createdAt: string;
+  storyId: string;
+  title: string | null;
+  body: string;
+  hidden: boolean;
+};
+export type ReportDecision = { decision: "hide" | "dismiss" };
+
+export type RecoveryCode = { code: string; expiresAt: string };
+export type RecoverInput = { code: string; replaceSession?: boolean };
+export type EraseInput = { confirm: "DELETE" };
