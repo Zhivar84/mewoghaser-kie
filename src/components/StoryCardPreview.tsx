@@ -3,7 +3,7 @@ import { readStored } from "./readStored";
 import { celebrateVote } from "./Companion";
 
 import { StoryPoster } from "./StoryPoster";
-import { CatReaction, VoteCat } from "./CatReaction";
+import { VoteCat } from "./CatReaction";
 import { useState, useEffect } from "react";
 import {
   ReportCat,
@@ -38,6 +38,8 @@ export interface StoryPreviewItem {
   title: string;
   body: string;
   initialVotes: Record<VerdictKey, number>;
+  initialLikes?: number;
+  initialDislikes?: number;
   comments: string[];
 }
 
@@ -62,6 +64,39 @@ export function StoryCardPreview({
 }: Props) {
   const { id, title, body, tag, timeAgo, initialVotes, comments } = story;
   const key = "mewoghaser-kie:vote:" + id;
+  const likeKey = "mewoghaser-kie:like:" + id;
+  const [rating, setRating] = useState<1 | 0 | -1>(0);
+  useEffect(() => {
+    function syncLike() {
+      try {
+        const saved = localStorage.getItem(likeKey);
+        setRating(saved === "1" ? 1 : saved === "-1" ? -1 : 0);
+      } catch {
+        setNotice("ذخیره‌سازی در مرورگر در دسترس نیست.");
+      }
+    }
+    function onStorage(event: StorageEvent) {
+      if (event.key === likeKey || event.key === null) syncLike();
+    }
+    syncLike();
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", syncLike);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", syncLike);
+    };
+  }, [likeKey]);
+  function rateStory(value: 1 | -1) {
+    const updated = rating === value ? 0 : value;
+    setRating(updated);
+    if (updated) celebrateVote();
+    try {
+      if (updated) localStorage.setItem(likeKey, String(updated));
+      else localStorage.removeItem(likeKey);
+    } catch {
+      setNotice("واکنشت فقط در این صفحه می‌مونه.");
+    }
+  }
   const [selected, setSelected] = useState<VerdictKey | null>(null);
   const [pulse, setPulse] = useState(0);
   const [notice, setNotice] = useState("");
@@ -152,12 +187,9 @@ export function StoryCardPreview({
         )}
       </Heading>
       <p className="text-[15px] leading-8">{body}</p>
-      <CatReaction id={id} />
       <div className="poll-title">
         <PawPrint size={21} />
-        <strong>
-          {selected ? "بقیه چی گفتن؟" : "به نظرت میوقصر کیه؟"}
-        </strong>
+        <strong>{selected ? "بقیه چی گفتن؟" : "به نظرت میوقصر کیه؟"}</strong>
         {pulse > 0 && <span key={pulse} className="pixel-heart pop" />}
         <small aria-live="polite">{fa(total)} رأی</small>
       </div>
@@ -194,6 +226,27 @@ export function StoryCardPreview({
         })}
       </div>
       <footer className="actions">
+        {([1, -1] as const).map((value) => {
+          const positive = value === 1;
+          const initial = positive ? story.initialLikes : story.initialDislikes;
+          return (
+            <button
+              key={value}
+              type="button"
+              className={positive ? "story-like" : "story-dislike"}
+              aria-pressed={rating === value}
+              onClick={() => rateStory(value)}
+            >
+              <VoteCat mood={positive ? "agree" : "disagree"} />
+              <span className="action-label">
+                {positive ? "لایک" : "دیس‌لایک"}{" "}
+                <span className="action-count" aria-live="polite">
+                  {fa((initial ?? 0) + Number(rating === value))}
+                </span>
+              </span>
+            </button>
+          );
+        })}
         <Discussion id={id} comments={comments} />
         <button
           className="report"

@@ -7,59 +7,6 @@
 .sprite[data-mood="BOTH"] {
   width: 68px;
 }
-.reactions .sprite {
-  width: 64px;
-  height: 52px;
-}
-.reactions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 18px 0;
-  padding-bottom: 18px;
-  border-bottom: 1px dashed var(--border-warm);
-  font-size: 14px;
-  font-weight: 600;
-}
-.reactions button {
-  display: flex;
-  gap: 6px;
-  justify-content: center;
-  align-items: center;
-  min-height: 60px;
-  border-radius: 16px;
-  padding: 3px 12px 3px 18px;
-  background: var(--wash);
-  border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent);
-  color: var(--ink);
-}
-.reactions button:first-of-type {
-  --ink: #18654b;
-  --wash: #e1f6e8;
-}
-.reactions button:last-of-type {
-  --ink: #a73050;
-  --wash: #ffe4e5;
-}
-:global(.dark) .reactions button:first-of-type {
-  --ink: #92eac0;
-  --wash: #203e38;
-}
-:global(.dark) .reactions button:last-of-type {
-  --ink: #ffb5c5;
-  --wash: #512639;
-}
-.reactions button:is(:hover, :focus-visible, [aria-pressed="true"]) {
-  border-color: var(--ink);
-}
-.reactions button[aria-pressed="true"] {
-  box-shadow:
-    0 3px var(--ink),
-    inset 0 0 0 1px var(--ink);
-}
-.reactions span {
-  margin-left: 6px;
-}
 :global(.choices:not(.results)) button:has(.sprite) {
   flex-direction: column;
   gap: 2px;
@@ -74,19 +21,6 @@
   width: 48px;
 }
 @media (max-width: 600px) {
-  .reactions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-    font-size: 13px;
-  }
-  .reactions span {
-    grid-column: span 2;
-  }
-  .reactions button {
-    padding: 3px;
-    gap: 3px;
-  }
   :global(.results) button:has(.sprite) {
     padding: 0 5px;
     gap: 5px;
