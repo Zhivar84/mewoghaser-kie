@@ -13,13 +13,13 @@ const vazirmatn = Vazirmatn({
 });
 
 export const metadata: Metadata = {
-  title: "تو بگو | روایت و قضاوت ناشناس",
+  title: "میوقصر کیه | روایت و قضاوت ناشناس",
   description:
     "بدون ثبت‌نام و بدون اسم، داستان عاشقانه یا شکست عشقی‌ت رو بنویس و بذار بقیه منصفانه قضاوتش کنن.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "تو بگو",
+    title: "میوقصر کیه",
   },
   icons: {
     icon: (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/icon.svg",

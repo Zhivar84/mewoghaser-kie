@@ -1,4 +1,5 @@
 "use client";
+import { readStored } from "./readStored";
 import { celebrateVote } from "./Companion";
 
 import { StoryPoster } from "./StoryPoster";
@@ -60,7 +61,7 @@ export function StoryCardPreview({
   detail,
 }: Props) {
   const { id, title, body, tag, timeAgo, initialVotes, comments } = story;
-  const key = "tobego:vote:" + id;
+  const key = "miyoghasr-kie:vote:" + id;
   const [selected, setSelected] = useState<VerdictKey | null>(null);
   const [pulse, setPulse] = useState(0);
   const [notice, setNotice] = useState("");
@@ -68,7 +69,7 @@ export function StoryCardPreview({
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
     try {
-      const vote = localStorage.getItem(key);
+      const vote = readStored(localStorage, key);
       setSelected(VERDICT_OPTIONS.find((v) => v.key === vote)?.key ?? null);
       setHidden(sessionStorage.getItem("hidden:" + id) === "yes");
     } catch {
@@ -155,7 +156,7 @@ export function StoryCardPreview({
       <div className="poll-title">
         <PawPrint size={21} />
         <strong>
-          {selected ? "بقیه چی گفتن؟" : "حالا تو بگو، تقصیر کیه؟"}
+          {selected ? "بقیه چی گفتن؟" : "به نظرت تقصیر کیه؟"}
         </strong>
         {pulse > 0 && <span key={pulse} className="pixel-heart pop" />}
         <small aria-live="polite">{fa(total)} رأی</small>

@@ -1,4 +1,5 @@
 "use client";
+import { readStored } from "./readStored";
 import { useEffect, useState } from "react";
 import { useTheme } from "./ThemeProvider";
 import { PawPrint } from "./CatIcons";
@@ -6,9 +7,9 @@ import { coats, useCat, type CatProfile } from "./catProfile";
 import styles from "./Companion.module.css";
 
 type Pose = "rest" | "walk" | "sleep" | "write" | "jump" | "love";
-const preference = "tobego:hide-companion";
+const preference = "miyoghasr-kie:hide-companion";
 export function celebrateVote() {
-  window.dispatchEvent(new Event("tobego:vote"));
+  window.dispatchEvent(new Event("miyoghasr-kie:vote"));
 }
 
 export function Mascot({
@@ -160,7 +161,7 @@ export function Companion() {
   const [beat, setBeat] = useState(0);
   useEffect(() => {
     try {
-      setHidden(localStorage.getItem(preference) === "1");
+      setHidden(readStored(localStorage, preference) === "1");
     } catch {
       /* session only */
     }
@@ -226,8 +227,8 @@ export function Companion() {
       ["keydown", activity],
       ["scroll", activity],
       ["input", type],
-      ["tobego:vote", vote],
-      ["tobego:pet", pet],
+      ["miyoghasr-kie:vote", vote],
+      ["miyoghasr-kie:pet", pet],
     ];
     listeners.forEach(([event, fn]) => window.addEventListener(event, fn));
     return () => {
@@ -263,7 +264,7 @@ export function Companion() {
           aria-label="نوازش گربهٔ همراه"
           className={styles.pet}
           data-pose={pose}
-          onClick={() => window.dispatchEvent(new Event("tobego:pet"))}
+          onClick={() => window.dispatchEvent(new Event("miyoghasr-kie:pet"))}
         >
           <Mascot cat={cat} key={beat} pose={pose} night={theme === "dark"} />
         </button>

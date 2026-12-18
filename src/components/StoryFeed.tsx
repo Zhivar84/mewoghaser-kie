@@ -1,10 +1,11 @@
 "use client";
+import { readStored } from "./readStored";
 import { useEffect, useState } from "react";
 import { Bookmark, PawPrint } from "@/components/CatIcons";
 import { StoryCardPreview, type StoryPreviewItem } from "./StoryCardPreview";
 import { SAMPLE_STORIES } from "./sampleStories";
 
-const savedKey = "tobego:saved";
+const savedKey = "miyoghasr-kie:saved";
 export function StoryFeed({
   detail,
   trending = false,
@@ -19,7 +20,7 @@ export function StoryFeed({
   useEffect(() => {
     function read() {
       try {
-        const ids = JSON.parse(localStorage.getItem(savedKey) ?? "[]");
+        const ids = JSON.parse(readStored(localStorage, savedKey) ?? "[]");
         if (Array.isArray(ids)) setSaved(ids);
       } catch {
         setNotice("ذخیره‌سازی در این مرورگر در دسترس نیست.");

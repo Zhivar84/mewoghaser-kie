@@ -7,7 +7,7 @@ export default function HomePage() {
     <>
       <section className="sunset">
         <h1>
-          دلت پره؟ <span>تو بگو!</span>
+          <span>میوقصر کیه؟</span>
         </h1>
         <p>بی‌اسم بنویس و ببین بقیه چی فکر می‌کنن.</p>
         <Link href="/submit">

@@ -1,4 +1,5 @@
 "use client";
+import { readStored } from "./readStored";
 import { Nickname, readNickname } from "@/components/Nickname";
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, X, ReplyCat, Send } from "@/components/CatIcons";
@@ -17,7 +18,7 @@ export function Discussion({
   comments: string[];
 }) {
   const cat = useCat();
-  const key = "tobego:notes:" + id;
+  const key = "miyoghasr-kie:notes:" + id;
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState<Note[]>([]);
   const [reply, setReply] = useState<number | null>(null);
@@ -28,10 +29,10 @@ export function Discussion({
   const input = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     try {
-      const values = JSON.parse(sessionStorage.getItem(key) ?? "[]");
+      const values = JSON.parse(readStored(sessionStorage, key) ?? "[]");
       if (Array.isArray(values)) setNotes(values);
       const stored = JSON.parse(
-        sessionStorage.getItem(key + ":ratings") ?? "{}",
+        readStored(sessionStorage, key + ":ratings") ?? "{}",
       );
       if (stored && typeof stored === "object") setRatings(stored);
     } catch {

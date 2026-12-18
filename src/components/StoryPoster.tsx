@@ -97,7 +97,7 @@ async function paint(
   ctx.drawImage(sky, 0, 0, 170, 88, 0, 0, 1080, 560);
   panel(60, 480, 960, 1260, "#df967f", 54);
   panel(60, 468, 960, 1260, "#fffaf1", 54);
-  text("تو بگو", 950, 568, 58, red);
+  text("میوقصر کیه", 950, 568, 58, red);
   ctx.textAlign = "left";
   text(data.tag, 130, 562, 36, "#805964", 500);
   ctx.textAlign = "right";
@@ -122,13 +122,13 @@ async function paint(
     });
   }
   ctx.textAlign = "center";
-  text("حالا تو بگو، حق با کیه؟", 540, 1680, 44, red);
+  text("به نظرت حق با کیه؟", 540, 1680, 44, red);
   ctx.direction = "ltr";
   text(
-    "nonnoqteh.github.io/tobego/stories/" + data.id + "/",
+    "nonnoqteh.github.io/miyoghasr-kie/stories/" + data.id + "/",
     540,
     1825,
-    31,
+    27,
     ink,
   );
   return new Promise<Blob>((resolve, reject) =>
@@ -162,7 +162,7 @@ export function StoryPoster({ data }: { data: PosterData }) {
       .then((blob) => {
         if (!active || !canvas.current) return;
         canvas.current.getContext("2d")!.drawImage(buffer, 0, 0);
-        const png = new File([blob], "tobego-" + data.id + ".png", {
+        const png = new File([blob], "miyoghasr-kie-" + data.id + ".png", {
           type: "image/png",
         });
         setFile(png);
