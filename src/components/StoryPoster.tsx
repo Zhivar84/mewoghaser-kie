@@ -125,7 +125,7 @@ async function paint(
   text("به نظرت حق با کیه؟", 540, 1680, 44, red);
   ctx.direction = "ltr";
   text(
-    "nonnoqteh.github.io/miyoghasr-kie/stories/" + data.id + "/",
+    new URL((process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/stories/" + data.id + "/", window.location.origin).href.replace(/^https?:\/\//, ""),
     540,
     1825,
     27,
