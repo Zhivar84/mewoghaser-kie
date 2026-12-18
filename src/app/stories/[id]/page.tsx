@@ -1,10 +1,11 @@
+import { connected } from "@/lib/client";
 import { ArrowRight } from "@/components/CatIcons";
 import Link from "@/components/AppLink";
 import { notFound } from "next/navigation";
 import { StoryFeed } from "@/components/StoryFeed";
 import { SAMPLE_STORIES } from "@/components/sampleStories";
 export function generateStaticParams() {
-  return SAMPLE_STORIES.map(({ id }) => ({ id }));
+  return connected ? [] : SAMPLE_STORIES.map(({ id }) => ({ id }));
 }
 export default async function StoryPage({
   params,
@@ -12,7 +13,12 @@ export default async function StoryPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!SAMPLE_STORIES.some((s) => s.id === id)) notFound();
+  if (
+    connected
+      ? !/^[a-f0-9-]{36}$/i.test(id)
+      : !SAMPLE_STORIES.some((s) => s.id === id)
+  )
+    notFound();
   return (
     <>
       <Link className="inline-flex items-center gap-2 mb-4 text-sm" href="/">

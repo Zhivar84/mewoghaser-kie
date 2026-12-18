@@ -3,7 +3,8 @@ import { reward } from "@/components/rewardEvents";
 import { Byline } from "@/components/Byline";
 
 import Link from "@/components/AppLink";
-import { useState, type FormEvent } from "react";
+import { connected } from "@/lib/client";
+import { useRef, useState, type FormEvent } from "react";
 import { CheckCircle, Send } from "@/components/CatIcons";
 import { addStory } from "@/components/localStories";
 import { useCat } from "@/components/catProfile";
@@ -15,6 +16,7 @@ const field =
 const muted = "text-xs font-normal text-[var(--text-muted)]";
 
 export function StoryForm() {
+  const retry = useRef({ data: "", key: "" });
   const cat = useCat();
   const [privateChoice, setPrivateChoice] = useState<boolean>();
   const anonymous = privateChoice ?? cat.anonymous ?? false;
@@ -51,16 +53,21 @@ export function StoryForm() {
           anonymous,
         });
         setStatus("sent");
-        reward(cat.profileId, "story");
+        reward(connected ? undefined : cat.profileId, "story");
         return;
       }
-      const problem = await submitStory({
+      const payload = {
         ...input,
+        nickname: undefined,
         anonymous: anonymous || !cat.profileId,
-      });
+      };
+      const data = JSON.stringify(payload);
+      if (connected && retry.current.data !== data)
+        retry.current = { data, key: crypto.randomUUID() };
+      const problem = await submitStory(payload, retry.current.key);
       if (!problem) {
         setStatus("sent");
-        reward(cat.profileId, "story");
+        reward(connected ? undefined : cat.profileId, "story");
         return;
       }
       setError(problem);

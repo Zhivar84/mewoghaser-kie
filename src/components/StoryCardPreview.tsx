@@ -1,4 +1,5 @@
 "use client";
+import { LiveDiscussion, ReportForm } from "./LiveDiscussion";
 import { likeKeyFor } from "./activity";
 
 import { reward } from "@/components/rewardEvents";
@@ -25,6 +26,12 @@ import { Discussion } from "./Discussion";
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
 type Props = {
+  live?: {
+    rating: 1 | -1 | 0;
+    rate: (v: 1 | -1 | 0) => void;
+    count: number;
+    added: () => void;
+  };
   owner?: string;
   selected: VerdictKey | null;
   hidden: boolean;
@@ -38,6 +45,7 @@ type Props = {
   detail: boolean;
 };
 export function StoryCardPreview({
+  live,
   owner,
   story,
   selected,
@@ -53,8 +61,9 @@ export function StoryCardPreview({
   const { id, title, body, tag, timeAgo, initialVotes, comments } = story;
 
   const likeKey = likeKeyFor(id);
-  const [rating, setRating] = useState<1 | 0 | -1>(0);
+  const [localRating, setRating] = useState<1 | 0 | -1>(0);
   useEffect(() => {
+    if (live) return;
     function syncLike() {
       try {
         const saved = localStorage.getItem(likeKey);
@@ -73,9 +82,11 @@ export function StoryCardPreview({
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("pageshow", syncLike);
     };
-  }, [likeKey]);
+  }, [likeKey, live]);
+  const rating = live?.rating ?? localRating;
   function rateStory(value: 1 | -1) {
     const updated = rating === value ? 0 : value;
+    if (live) return live.rate(updated);
     setRating(updated);
 
     try {
@@ -224,7 +235,11 @@ export function StoryCardPreview({
             </button>
           );
         })}
-        <Discussion id={id} comments={comments} />
+        {live ? (
+          <LiveDiscussion id={id} count={live.count} added={live.added} />
+        ) : (
+          <Discussion id={id} comments={comments} />
+        )}
         <button
           className="report"
           aria-expanded={report}
@@ -281,8 +296,11 @@ export function StoryCardPreview({
           </nav>
         )}
         <div id={"report-" + id} hidden={!report} className="report-panel">
-          ارسال گزارش هنوز فعال نیست. می‌تونی داستان رو فقط توی این تب پنهان
-          کنی.{" "}
+          {live ? (
+            <ReportForm id={id} />
+          ) : (
+            "ارسال گزارش هنوز فعال نیست. می‌تونی داستان رو فقط توی این تب پنهان کنی."
+          )}
           <button className="cat-secondary" onClick={() => hide(true)}>
             <HideCat size={30} />
             پنهان کردن

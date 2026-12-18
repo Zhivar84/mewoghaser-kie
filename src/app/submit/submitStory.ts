@@ -1,9 +1,12 @@
 import type { StoryInput } from "@/lib/stories";
 
-export async function submitStory(story: StoryInput) {
+export async function submitStory(story: StoryInput, key?: string) {
   const response = await fetch("/api/stories", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      ...(key ? { "Idempotency-Key": key } : {}),
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify(story),
     redirect: "error",
   });

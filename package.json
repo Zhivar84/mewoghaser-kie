@@ -8,17 +8,29 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src tests --max-warnings=0",
+    "lint": "eslint src tests \"backend/*.mts\" --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "deploy:pages": "npm run build:pages && gh-pages -d out --dotfiles",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run lint && npm run typecheck && npm test",
+    "api": "node --env-file-if-exists=.env backend/server.mts",
+    "db:migrate": "node --env-file-if-exists=.env backend/migrate.mts",
+    "db:seed": "node --env-file-if-exists=.env backend/seed.mts",
+    "test:api": "node --env-file-if-exists=.env --test backend/*.test.mts",
+    "reports": "node --env-file-if-exists=.env backend/reports.mts",
+    "test:load": "node --env-file-if-exists=.env backend/load.mts"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/rate-limit": "^10.3.0",
     "@fontsource-variable/vazirmatn": "^5.3.1",
+    "@prometheus-io/client": "^0.16.1",
+    "fastify": "^5.12.10",
     "next": "^15.3.0",
+    "postgres": "^3.4.11",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",

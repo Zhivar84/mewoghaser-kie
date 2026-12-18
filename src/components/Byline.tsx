@@ -1,3 +1,4 @@
+import { connected } from "@/lib/client";
 import { CommunityRules } from "./CommunityRules";
 import { authorName, type CatProfile } from "./catProfile";
 
@@ -33,6 +34,12 @@ export function Byline({
           />
           اسم و آواتارم روی این نوشته مخفی باشه
         </label>
+      )}
+      {connected && (
+        <p className="text-xs leading-6">
+          این نوشته برای همه قابل دیدنه. حالت ناشناس اسم رو پنهان می‌کنه و نوشته
+          برای مدیریت به نشستت وصل می‌مونه.
+        </p>
       )}
       <CommunityRules />
     </div>
