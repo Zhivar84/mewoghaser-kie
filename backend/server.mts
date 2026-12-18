@@ -1,13 +1,11 @@
+import { cleanupExpired } from "./cleanup.mts";
 import { buildApp } from "./app.mts";
 import { connect } from "./db.mts";
 
 const db = connect();
 const app = await buildApp(db);
 const cleanup = setInterval(() => {
-  db`DELETE FROM rate_limits WHERE bucket IN
-    (SELECT bucket FROM rate_limits WHERE expires_at<now() LIMIT 10000) AND expires_at<now()`.catch(
-    () => app.log.error("Rate limit cleanup failed"),
-  );
+  cleanupExpired(db).catch(() => app.log.error("Expired data cleanup failed"));
 }, 60000);
 cleanup.unref();
 app.addHook("onClose", async () => {

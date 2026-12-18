@@ -1,3 +1,4 @@
+import { withOwner } from "./identity.mts";
 import type { FastifyInstance } from "fastify";
 import type { DB, Tx } from "./db.mts";
 import {
@@ -29,7 +30,7 @@ async function hide(tx: Tx, id: string) {
 export function moderation(app: FastifyInstance, sql: DB, secret: string) {
   app.post("/api/reports", async (req, res) => {
     const { targetId, targetType, reason } = report.parse(req.body);
-    const result = await sql.begin(async (tx) => {
+    const result = await withOwner(sql, req, async (tx) => {
       await visibleTarget(tx, targetId, targetType === "story");
       const [row] = await tx`INSERT INTO reports(post_id,reporter_id,reason)
         VALUES (${targetId},${req.owner},${reason})

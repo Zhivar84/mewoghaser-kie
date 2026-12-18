@@ -24,6 +24,7 @@
     "@fastify/cookie": "^11.1.6",
     "@fastify/rate-limit": "^10.3.0",
     "@fontsource-variable/vazirmatn": "^5.3.1",
+    "@prometheus-io/client": "^0.16.1",
     "fastify": "^5.12.10",
     "next": "^15.3.0",
     "postgres": "^3.4.11",

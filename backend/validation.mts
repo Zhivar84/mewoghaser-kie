@@ -75,6 +75,7 @@ const pagination = {
 };
 export const page = z.strictObject(pagination);
 export const feed = page.extend({
+  scope: z.enum(["mine", "liked", "voted"]).optional(),
   sort: z.enum(["latest", "trending"]).default("latest"),
   category: z.enum(categories).optional(),
   saved: z.enum(["true", "false"]).optional(),

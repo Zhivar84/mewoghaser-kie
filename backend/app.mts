@@ -1,37 +1,39 @@
+import { metrics } from "./metrics.mts";
 import Fastify from "fastify";
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import { z } from "zod";
-import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { ApiError } from "./validation.mts";
 import type { DB } from "./db.mts";
 import { reads } from "./read.mts";
 import { writes } from "./write.mts";
 import { moderation } from "./moderation.mts";
 
-declare module "fastify" {
-  interface FastifyRequest {
-    owner: string;
-  }
-}
+import { sessions } from "./identity.mts";
+import { privacy } from "./privacy.mts";
 
 const settings = z.object({
   APP_ORIGIN: z
     .url({ protocol: /^https?$/ })
     .refine((url) => new URL(url).origin === url),
   SESSION_SECRET: z.string().min(32),
+  METRICS_TOKEN: z.union([z.literal(""), z.string().min(32)]).optional(),
   ADMIN_TOKEN: z.string().min(32),
   MAX_IN_FLIGHT: z.coerce.number().int().min(1).max(10000).default(200),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   NODE_ENV: z.string().optional(),
 });
 
-const lifetime = 90 * 24 * 3600;
 const limits = new Map([
   ["/api/stories", 5],
   ["/api/stories/:id/comments", 30],
   ["/api/reports", 10],
   ["/api/me/profile", 10],
+  ["/api/me/recovery", 5],
+  ["/api/recover", 5],
+  ["/api/me", 3],
+  ["/api/logout", 5],
 ]);
 
 export async function buildApp(db: DB, env: NodeJS.ProcessEnv = process.env) {
@@ -41,7 +43,7 @@ export async function buildApp(db: DB, env: NodeJS.ProcessEnv = process.env) {
     throw new Error("Production requires HTTPS");
   if (config.SESSION_SECRET === config.ADMIN_TOKEN)
     throw new Error("Use independent secrets");
-  const name = secure ? "__Host-mewo" : "mewo";
+  const cookies = sessions(db, secure);
   const admin = Buffer.from("Bearer " + config.ADMIN_TOKEN);
   const app = Fastify({
     trustProxy: config.TRUST_PROXY_HOPS
@@ -55,6 +57,8 @@ export async function buildApp(db: DB, env: NodeJS.ProcessEnv = process.env) {
     logController: new Fastify.LogController({ disableRequestLogging: true }),
   });
   app.decorateRequest("owner", "");
+  app.decorateRequest("generation", 0);
+  app.decorateRequest("established", false);
   await app.register(cookie, { secret: config.SESSION_SECRET });
   app.addHook("onRequest", async (_, res) => {
     res
@@ -79,9 +83,14 @@ export async function buildApp(db: DB, env: NodeJS.ProcessEnv = process.env) {
           "کمی صبر کنید و دوباره تلاش کنید.",
         );
       else if (
-        ["55P03", "57014", "53300", "ECONNREFUSED", "CONNECT_TIMEOUT"].includes(
-          error.code ?? "",
-        )
+        [
+          "40P01",
+          "55P03",
+          "57014",
+          "53300",
+          "ECONNREFUSED",
+          "CONNECT_TIMEOUT",
+        ].includes(error.code ?? "")
       ) {
         res.header("Retry-After", 2);
         e = new ApiError(503, "UNAVAILABLE", "سرویس موقتاً در دسترس نیست.");
@@ -133,23 +142,7 @@ export async function buildApp(db: DB, env: NodeJS.ProcessEnv = process.env) {
       return;
     }
 
-    const token = req.cookies[name];
-    const verified = token && req.unsignCookie(token);
-    const [id, expires] =
-      verified && verified.valid ? verified.value.split(":") : [];
-    if (id && z.uuid().safeParse(id).success && Number(expires) > Date.now()) {
-      req.owner = id;
-    } else {
-      req.owner = randomUUID();
-      res.setCookie(name, req.owner + ":" + (Date.now() + lifetime * 1000), {
-        path: "/",
-        httpOnly: true,
-        secure,
-        sameSite: "lax",
-        signed: true,
-        maxAge: lifetime,
-      });
-    }
+    await cookies.identify(req, res);
     if (!write) return;
 
     // Fixed windows shared by all API instances. Neither IP nor cookie is stored here.
@@ -173,13 +166,25 @@ export async function buildApp(db: DB, env: NodeJS.ProcessEnv = process.env) {
     }
   });
 
+  if (config.METRICS_TOKEN) {
+    if (
+      [config.SESSION_SECRET, config.ADMIN_TOKEN].includes(config.METRICS_TOKEN)
+    )
+      throw new Error("Use an independent metrics token");
+    metrics(app, config.METRICS_TOKEN, () => active);
+  }
   app.get("/health/live", async () => ({ ok: true }));
   app.get("/health/ready", async () => {
-    await db`SELECT 1 FROM posts LIMIT 1`;
+    const [version] =
+      await db`SELECT 1 FROM migrations WHERE name='002_privacy.sql'`;
+    if (!version)
+      throw new ApiError(503, "NOT_READY", "پایگاه داده آماده نیست.");
+    await db`SELECT 1 FROM posts,account_state,submissions LIMIT 0`;
     return { ok: true };
   });
   reads(app, db, config.SESSION_SECRET);
   writes(app, db);
+  privacy(app, db, cookies);
   moderation(app, db, config.SESSION_SECRET);
   return app;
 }

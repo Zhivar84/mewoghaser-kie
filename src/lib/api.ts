@@ -20,11 +20,14 @@ export type Story = Omit<StoryInput, "nickname"> & {
   createdAt: string;
   poll: Poll;
   reactions: Reactions;
+  isMine: boolean;
   commentCount: number;
   saved: boolean;
 };
 export type CommentInput = { text: string; parentId: string | null };
 export type StoryComment = CommentInput & {
+  isMine: boolean;
+  replyCount: number;
   id: string;
   storyId: string;
   author: Author;
@@ -34,6 +37,7 @@ export type StoryComment = CommentInput & {
 export type Page<T> = { items: T[]; nextCursor: string | null };
 export type ApiError = { error: { code: string; message: string } };
 export type FeedQuery = {
+  scope?: "mine" | "liked" | "voted";
   sort?: "latest" | "trending";
   category?: Category;
   saved?: boolean;
@@ -55,3 +59,7 @@ export type PendingReport = ReportInput & {
   hidden: boolean;
 };
 export type ReportDecision = { decision: "hide" | "dismiss" };
+
+export type RecoveryCode = { code: string; expiresAt: string };
+export type RecoverInput = { code: string; replaceSession?: boolean };
+export type EraseInput = { confirm: "DELETE" };

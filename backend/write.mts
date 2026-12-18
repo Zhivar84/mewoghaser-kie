@@ -1,3 +1,5 @@
+import { withOwner } from "./identity.mts";
+import { submitOnce } from "./submissions.mts";
 import type { FastifyInstance } from "fastify";
 import type { DB, Tx } from "./db.mts";
 import type { Reaction, Poll, Profile } from "../src/lib/api.ts";
@@ -28,27 +30,34 @@ export function writes(app: FastifyInstance, sql: DB) {
   });
   app.put("/api/me/profile", async (req) => {
     const p = input.profile.parse(req.body);
-    const [profile] = await sql<Profile[]>`
+    return withOwner(sql, req, async (tx) => {
+      const [profile] = await tx<Profile[]>`
       INSERT INTO profiles(owner_id,nickname,coat,extras,avatar)
       VALUES (${req.owner},${p.nickname},${p.coat},${p.extras},${p.avatar})
       ON CONFLICT (owner_id) DO UPDATE SET nickname=excluded.nickname,coat=excluded.coat,
         extras=excluded.extras,avatar=excluded.avatar
       RETURNING nickname,coat,extras,avatar`;
-    return profile;
+      return profile;
+    });
   });
   app.post("/api/stories", async (req, res) => {
     const data = input.story.parse(req.body);
-    const [story] = await sql`
+    const id = await withOwner(sql, req, (tx) =>
+      submitOnce(tx, req, data, async () => {
+        const [story] = await tx`
       INSERT INTO posts(owner_id,profile_id,title,body,category,tags)
       VALUES (${req.owner},(SELECT owner_id FROM profiles WHERE owner_id=${req.owner}),
         ${data.title},${data.body},${data.category},${data.tags}) RETURNING id`;
-    return res.code(201).send(story);
+        return story.id as string;
+      }),
+    );
+    return res.code(201).send({ id });
   });
 
   app.put("/api/stories/:id/vote", async (req) => {
     const { id } = input.path.parse(req.params);
     const { choice } = input.vote.parse(req.body);
-    return sql.begin(async (tx) => {
+    return withOwner(sql, req, async (tx) => {
       // Lock the counter row before reading the previous choice, even for first votes.
       const story = await visibleTarget(tx, id, true);
       const [old] = await tx<{ choice: keyof Poll["counts"] }[]>`
@@ -68,7 +77,7 @@ export function writes(app: FastifyInstance, sql: DB) {
     app.put("/api/" + kind + "/:id/reaction", async (req) => {
       const { id } = input.path.parse(req.params);
       const { reaction } = input.reaction.parse(req.body);
-      return sql.begin(async (tx) => {
+      return withOwner(sql, req, async (tx) => {
         const target = await visibleTarget(tx, id, kind === "stories");
         const [old] = await tx<{ reaction: Reaction }[]>`
           SELECT reaction FROM reactions WHERE post_id=${id} AND owner_id=${req.owner}`;
@@ -96,7 +105,7 @@ export function writes(app: FastifyInstance, sql: DB) {
   app.put("/api/stories/:id/saved", async (req) => {
     const { id } = input.path.parse(req.params);
     const { saved } = input.bookmark.parse(req.body);
-    return sql.begin(async (tx) => {
+    return withOwner(sql, req, async (tx) => {
       const [story] =
         await tx`SELECT 1 FROM posts WHERE id=${id} AND story_id IS NULL AND NOT hidden FOR SHARE`;
       if (!story) input.missing();
@@ -110,24 +119,35 @@ export function writes(app: FastifyInstance, sql: DB) {
   app.post("/api/stories/:id/comments", async (req, res) => {
     const { id } = input.path.parse(req.params);
     const { text, parentId } = input.comment.parse(req.body);
-    const comment = await sql.begin(async (tx) => {
+    const comment = await withOwner(sql, req, async (tx) => {
       // Always take locks in story -> root order, including during moderation.
       await visibleTarget(tx, id, true);
-      if (parentId) {
-        const [parent] = await tx`UPDATE posts SET child_count=child_count+1
+      const commentId = await submitOnce(
+        tx,
+        req,
+        { id, text, parentId },
+        async () => {
+          if (parentId) {
+            const [parent] = await tx`UPDATE posts SET child_count=child_count+1
           WHERE id=${parentId} AND story_id=${id} AND parent_id IS NULL AND NOT hidden RETURNING id`;
-        if (!parent) input.invalid();
-      }
-      await tx`UPDATE posts SET child_count=child_count+1 WHERE id=${id}`;
-      const [row] = await tx<CommentRow[]>`
-        WITH created AS (
-          INSERT INTO posts(owner_id,profile_id,body,story_id,parent_id)
+            if (!parent) input.invalid();
+          }
+          await tx`UPDATE posts SET child_count=child_count+1 WHERE id=${id}`;
+          const [created] =
+            await tx`INSERT INTO posts(owner_id,profile_id,body,story_id,parent_id)
           VALUES (${req.owner},(SELECT owner_id FROM profiles WHERE owner_id=${req.owner}),
-            ${text},${id},${parentId})
-          RETURNING id,profile_id,body,story_id,parent_id,created_at,likes,dislikes
-        )
-        SELECT c.*,f.nickname,null AS reaction FROM created c LEFT JOIN profiles f ON f.owner_id=c.profile_id`;
-      return asComment(row);
+            ${text},${id},${parentId}) RETURNING id`;
+          return created.id as string;
+        },
+      );
+      const [row] = await tx<CommentRow[]>`
+        SELECT c.id,c.body,c.story_id,c.parent_id,c.created_at,c.likes,c.dislikes,c.child_count,
+          true AS is_mine,f.nickname,r.reaction FROM posts c
+        LEFT JOIN profiles f ON f.owner_id=c.profile_id
+        LEFT JOIN reactions r ON r.post_id=c.id AND r.owner_id=${req.owner}
+        WHERE c.id=${commentId} AND c.owner_id=${req.owner} AND NOT c.hidden
+        AND (c.parent_id IS NULL OR EXISTS (SELECT 1 FROM posts WHERE id=c.parent_id AND NOT hidden))`;
+      return asComment(row ?? input.missing());
     });
     return res.code(201).send(comment);
   });
