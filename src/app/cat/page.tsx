@@ -59,7 +59,7 @@ export default function Room() {
           </button>
         </header>
       )}
-      <section>
+      <section className={styles.preview}>
         {!destination && <h1 className="text-xl font-bold mb-4">پیشی من</h1>}
         <div className={styles.stage}>
           <b>
