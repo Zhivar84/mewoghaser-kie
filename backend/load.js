@@ -12,9 +12,11 @@ const app = await buildApp(db, {
   ADMIN_TOKEN: randomUUID(),
 });
 try {
-  await db`INSERT INTO posts(owner_id,title,body,category)
-    SELECT gen_random_uuid(),'نمونه ' || i,repeat('داستان آزمایشی ',30),'کراش' FROM generate_series(1,10000) AS i`;
+  for (let start = 1; start <= 10000; start += 500)
+    await db`INSERT INTO posts(owner_id,title,body,category)
+    SELECT gen_random_uuid(),'نمونه ' || i,repeat('داستان آزمایشی ',30),'کراش' FROM generate_series(${start}::int,${start + 499}::int) AS i`;
   await db`ANALYZE posts`;
+  await db`ANALYZE story_search`;
   const [{ id }] = await db`SELECT id FROM posts LIMIT 1`;
   const base = await app.listen({ host: "127.0.0.1", port: 0 });
   async function measure(name, count, operation) {
@@ -46,6 +48,16 @@ try {
     );
     assert.equal(response.status, 200);
     assert.equal((await response.json()).items.length, 20);
+  });
+  await measure("Persian search", 60, async (i) => {
+    const term = "نمونه " + (9200 + i);
+    const response = await fetch(
+      base + "/api/stories?q=" + encodeURIComponent(term),
+    );
+    assert.equal(response.status, 200);
+    const { items } = await response.json();
+    assert.equal(items.length, 1);
+    assert.equal(items[0].title, term);
   });
   await measure("same story votes", 100, async () => {
     const response = await fetch(base + "/api/stories/" + id + "/vote", {

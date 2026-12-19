@@ -1,6 +1,8 @@
+import { trafficCache } from "./traffic-cache.js";
 import { createHmac } from "node:crypto";
 import { ApiError } from "./validation.js";
-export function traffic(app, db, secret) {
+export function traffic(app, db, secret, redis, namespace) {
+  const cached = trafficCache(app, redis, namespace);
   app.post("/api/visit", async (req, res) => {
     if (!req.established) return res.code(204).send();
     const [{ day }] =
@@ -12,8 +14,9 @@ export function traffic(app, db, secret) {
  ON CONFLICT(day,visitor) DO UPDATE SET views=daily_visits.views+1`;
     return res.code(204).send();
   });
-  app.get("/api/admin/traffic", async () => {
-    const items = await db`WITH days AS (
+  app.get("/api/admin/traffic", async () =>
+    cached(async () => {
+      const items = await db`WITH days AS (
  SELECT (now() AT TIME ZONE 'Asia/Tehran')::date - n AS day FROM generate_series(0,29) n
  ), totals AS (
  SELECT day, sum(views)::int AS views, count(*)::int AS users FROM daily_visits
@@ -22,8 +25,9 @@ export function traffic(app, db, secret) {
  SELECT days.day::text AS day, days.day >= (SELECT (applied_at AT TIME ZONE 'Asia/Tehran')::date FROM migrations WHERE name='008_traffic.sql') AS available, coalesce(views,0) AS views,coalesce(users,0) AS users,
  coalesce(repeats,0) AS repeats,coalesce(bursts,0) AS bursts,coalesce(links,0) AS links
  FROM days LEFT JOIN totals USING(day) LEFT JOIN spam_totals USING(day) ORDER BY days.day`;
-    return { items };
-  });
+      return { items, generatedAt: new Date().toISOString() };
+    }),
+  );
 }
 export class SpamError extends ApiError {
   kind;

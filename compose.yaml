@@ -25,6 +25,17 @@ services:
       timeout: 4s
       retries: 20
     networks: [data]
+  cache:
+    profiles: [cache]
+    image: ${MEWO_REGISTRY:-docker.io/library}/redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "32mb", "--maxmemory-policy", "allkeys-lru"]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
   migrate:
     <<: *app
     restart: "no"
@@ -42,6 +53,8 @@ services:
       DATABASE_URL: postgres://mewo_app:${APP_DB_PASSWORD:?}@db:5432/mewo
       SESSION_SECRET: ${SESSION_SECRET:?}
       ADMIN_TOKEN: ${ADMIN_TOKEN:?}
+      REDIS_URL: ${REDIS_URL:-}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
       APP_ORIGIN: https://${SITE_HOST:?}
       API_HOST: 0.0.0.0
       TRUST_PROXY_HOPS: 1

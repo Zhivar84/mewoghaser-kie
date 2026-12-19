@@ -684,7 +684,13 @@ select {
   padding:12px 14px;
   font-size:14px;
 }
-.story-search:focus-visible,.story:focus-visible{outline:2px solid var(--accent-primary);outline-offset:3px}
+.story-search{display:flex;align-items:center;gap:10px;padding-block:0;color:var(--accent-primary)}
+.story-search input{flex:1;min-width:0;min-height:48px;outline:none;color:var(--text-main);font-size:inherit}
+.story-search input::-webkit-search-cancel-button{display:none}
+.story-search button{font-size:24px;width:44px;height:44px;margin-inline-end:-10px}
+.search-status{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:8px}
+.search-status button{flex:none;color:var(--accent-primary);font-weight:bold;min-height:44px;text-decoration:underline;text-underline-offset:5px}
+.story-search:focus-within,.story:focus-visible{outline:2px solid var(--accent-primary);outline-offset:3px}
 .story-quest,.vote-feedback,.story-quest button{display:flex;align-items:center;gap:10px;font-size:13px}
 .story-quest{
   background:linear-gradient(115deg,var(--bg-card),var(--bg-soft));

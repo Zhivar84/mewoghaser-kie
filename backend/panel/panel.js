@@ -291,7 +291,9 @@ async function load(append = false, id, decision) {
     byId("more").hidden = !cursor;
     byId("dashboard").hidden = byId("leave").hidden = false;
     byId("gate").hidden = true;
-    status.textContent = saved ? "تصمیم ثبت شد." : "";
+    status.textContent = view === "traffic" && page.generatedAt
+      ? "آخرین محاسبهٔ آمار در ساعت " + new Date(page.generatedAt).toLocaleTimeString("fa-IR", {timeZone:"Asia/Tehran"}) + " به وقت تهران"
+      : saved ? "تصمیم ثبت شد." : "";
   } catch (error) {
     if (controller.signal.aborted) return;
     if (error.message === "401") {

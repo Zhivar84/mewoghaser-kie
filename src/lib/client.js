@@ -1,5 +1,5 @@
 export const connected = import.meta.env.VITE_CONNECTED === "1";
-export async function api(path, method = "GET", body, key) {
+export async function api(path, method = "GET", body, key, signal) {
   const res = await fetch("/api/" + path, {
     method,
     cache: "no-store",
@@ -9,12 +9,22 @@ export async function api(path, method = "GET", body, key) {
       ...(key ? { "Idempotency-Key": key } : {}),
     },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(15000),
+    signal: signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(15000)])
+      : AbortSignal.timeout(15000),
   });
   if (res.status === 204) return undefined;
   const result = await res.json().catch(() => null);
-  if (!res.ok || !result)
-    throw new Error(result?.error?.message || "ارتباط با سرور برقرار نشد.");
+  if (!res.ok || !result) {
+    const id = res.headers.get("x-request-id");
+    const reference =
+      res.status >= 500 && /^[a-f0-9-]{36}$/i.test(id)
+        ? " کد پیگیری " + id.slice(0, 8)
+        : "";
+    throw new Error(
+      (result?.error?.message || "ارتباط با سرور برقرار نشد.") + reference,
+    );
+  }
   return result;
 }
 export function problem(error) {

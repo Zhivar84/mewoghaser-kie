@@ -5,6 +5,8 @@ host=${1:-mewoghaser-kie.nonnoqteh.ir}
 for tool in git docker curl openssl ss getent; do
   command -v "$tool" >/dev/null || { echo "Missing $tool"; exit 1; }
 done
+# The database entrypoint runs this public script as the container's postgres user.
+chmod a+rx deploy/init-db.sh
 docker compose version
 docker info >/dev/null
 getent ahostsv4 "$host" >/dev/null || { echo "Set the DNS A record for $host first."; exit 1; }

@@ -29,6 +29,7 @@
     "@prometheus-io/client": "^0.16.1",
     "fastify": "^5.12.10",
     "htm": "^3.1.1",
+    "ioredis": "^5.11.1",
     "postgres": "^3.4.11",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

@@ -6,7 +6,7 @@ import Fastify from "fastify";
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import { z } from "zod";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
 import { ApiError } from "./validation.js";
 import { reads } from "./read.js";
 import { writes } from "./write.js";
@@ -18,6 +18,9 @@ const settings = z.object({
     .url({ protocol: /^https?$/ })
     .refine((url) => new URL(url).origin === url),
   SESSION_SECRET: z.string().min(32),
+  REDIS_URL: z
+    .union([z.literal(""), z.url({ protocol: /^rediss?$/ })])
+    .optional(),
   METRICS_TOKEN: z.union([z.literal(""), z.string().min(32)]).optional(),
   ADMIN_TOKEN: z.string().min(32),
   MAX_IN_FLIGHT: z.coerce.number().int().min(1).max(10000).default(200),
@@ -45,6 +48,8 @@ export async function buildApp(db, env = process.env) {
   const cookies = sessions(db, secure);
   const admin = Buffer.from("Bearer " + config.ADMIN_TOKEN);
   const app = Fastify({
+    genReqId: () => randomUUID(),
+    requestIdHeader: false,
     trustProxy: config.TRUST_PROXY_HOPS
       ? (_, hop) => hop < config.TRUST_PROXY_HOPS
       : false,
@@ -59,8 +64,9 @@ export async function buildApp(db, env = process.env) {
   app.decorateRequest("generation", 0);
   app.decorateRequest("established", false);
   await app.register(cookie, { secret: config.SESSION_SECRET });
-  app.addHook("onRequest", async (_, res) => {
+  app.addHook("onRequest", async (request, res) => {
     res
+      .header("X-Request-Id", request.id)
       .header("Cache-Control", "private, no-store")
       .header("X-Content-Type-Options", "nosniff");
   });
@@ -95,11 +101,18 @@ export async function buildApp(db, env = process.env) {
     )
       e = new ApiError(error.statusCode, "BAD_REQUEST", "درخواست معتبر نیست.");
     else {
+      e = new ApiError(500, "INTERNAL", "خطای داخلی سرور.");
+    }
+    if (e.status >= 500) {
       req.log.error(
-        { requestId: req.id, route: req.routeOptions.url, code: error.code },
+        {
+          requestId: req.id,
+          route: req.routeOptions.url,
+          status: e.status,
+          code: e.code,
+        },
         "API request failed",
       );
-      e = new ApiError(500, "INTERNAL", "خطای داخلی سرور.");
     }
     if (e instanceof SpamError)
       await recordSpam(db, e).catch(() =>
@@ -167,13 +180,19 @@ export async function buildApp(db, env = process.env) {
   app.get("/health/live", async () => ({ ok: true }));
   app.get("/health/ready", async () => {
     const [version] =
-      await db`SELECT 1 FROM migrations WHERE name='008_traffic.sql'`;
+      await db`SELECT 1 FROM migrations WHERE name='009_search.sql'`;
     if (!version)
       throw new ApiError(503, "NOT_READY", "پایگاه داده آماده نیست.");
     await db`SELECT 1 FROM posts,account_state,submissions LIMIT 0`;
     return { ok: true };
   });
-  traffic(app, db, config.SESSION_SECRET);
+  traffic(
+    app,
+    db,
+    config.SESSION_SECRET,
+    config.REDIS_URL,
+    new URL(config.APP_ORIGIN).host,
+  );
   notifications(app, db);
   activity(app, db);
   reads(app, db, config.SESSION_SECRET);

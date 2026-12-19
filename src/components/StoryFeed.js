@@ -1,3 +1,4 @@
+import { StorySearch, SearchStatus } from "./StorySearch.js";
 import { html } from "htm/react";
 import { Fragment } from "react";
 import { reward } from "@/components/rewardEvents.js";
@@ -147,73 +148,58 @@ function PreviewFeed({ detail, trending = false }) {
   const visible = list.filter((s) => !hidden.has(s.id)).map((s) => s.id);
   const voted = new Set(Object.keys(votes));
   return html`<${Fragment}>
-      ${
-        !detail &&
-        html`<${Fragment}>
-          ${
-            !trending &&
-            cat.profileId &&
-            html`<${Rewards} key=${cat.profileId} owner=${cat.profileId} />`
-          }
-          <input
-            className="story-search"
-            type="search"
-            aria-label="جست‌وجوی داستان"
-            placeholder="جست‌وجو در عنوان، متن یا موضوع داستان…"
-            value=${query}
-            onChange=${(e) => setQuery(e.target.value)}
-          />
-          <div className="filters">
-            <label>
-              <${PawPrint} size=${21} />
-              <select
-                aria-label="موضوع داستان"
-                value=${filter}
-                onChange=${(e) => setFilter(e.target.value)}
-              >
-                <option value="">همه موضوع‌ها</option>
-                ${Array.from(new Set(stories.map((s) => s.tag))).map(
-                  (t) => html`<option key=${t}>${t}</option>`,
-                )}
-              </select>
-            </label>
-            <button
-              aria-pressed=${onlySaved}
-              onClick=${() => setOnlySaved(!onlySaved)}
-            >
-              <${Bookmark} size=${26} />
-              ذخیره‌ها (${saved.length.toLocaleString("fa-IR")})
-            </button>
-          </div>
-          <${StoryQuest} visible=${visible} voted=${voted} />
-        <//>`
-      }
-      ${notice && html`<p role="status">${notice}</p>`}
-      <div className="grid gap-5">
+    ${
+      !detail &&
+      html`<${Fragment}>
         ${
-          list.length === 0 &&
-          html`<div className="text-center py-8">
-            ${
-              term
-                ? "داستانی با این عبارت پیدا نشد."
-                : "اینجا هنوز داستانی نیست."
-            }${" "}
-            <button
-              className="underline"
-              onClick=${() => {
-                setQuery("");
-                setFilter("");
-                setOnlySaved(false);
-              }}
-            >
-              نمایش همه
-            </button>
-          </div>`
+          !trending &&
+          cat.profileId &&
+          html`<${Rewards} key=${cat.profileId} owner=${cat.profileId} />`
         }
-        ${list.map((story, i) =>
-          detail && story.id !== detail
-            ? null
-            : html`<${StoryCardPreview}
+        <${StorySearch} value=${query} change=${setQuery} />
+        <div className="filters">
+          <label>
+            <${PawPrint} size=${21} />
+            <select
+              aria-label="موضوع داستان"
+              value=${filter}
+              onChange=${(e) => setFilter(e.target.value)}
+            >
+              <option value="">همه موضوع‌ها</option>
+              ${Array.from(new Set(stories.map((s) => s.tag))).map(
+                (t) => html`<option key=${t}>${t}</option>`,
+              )}
+            </select>
+          </label>
+          <button
+            aria-pressed=${onlySaved}
+            onClick=${() => setOnlySaved(!onlySaved)}
+          >
+            <${Bookmark} size=${26} />
+            ذخیره‌ها (${saved.length.toLocaleString("fa-IR")})
+          </button>
+        </div>
+        ${
+          (term || filter || onlySaved) &&
+          html`<${SearchStatus}
+            count=${list.length}
+            reset=${() => {
+              setFilter("");
+              setOnlySaved(false);
+              setQuery("");
+            }}
+          />`
+        }
+        <${StoryQuest} visible=${visible} voted=${voted} />
+      <//>`
+    }
+    ${notice && html`<p role="status">${notice}</p>`}
+    <div className="grid gap-5">
+      ${!list.length && !term && !filter && !onlySaved && html`<p>اینجا هنوز داستانی نیست.</p>`}
+      ${list.map((story, i) =>
+        detail && story.id !== detail
+          ? null
+          : html`<${StoryCardPreview}
               key=${story.id}
               owner=${cat.profileId}
               selected=${votes[story.id] ?? null}
@@ -231,7 +217,7 @@ function PreviewFeed({ detail, trending = false }) {
               }
               next=${list.length > 1 ? list[(i + 1) % list.length].id : null}
             />`,
-        )}
-      </div>
-    <//>`;
+      )}
+    </div>
+  <//>`;
 }
