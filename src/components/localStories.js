@@ -1,0 +1,25 @@
+const key = "mewoghaser-kie:local-stories";
+export function readStories() {
+  const items = JSON.parse(sessionStorage.getItem(key) ?? "[]");
+  return Array.isArray(items) ? items : [];
+}
+export function addStory(input) {
+  const story = {
+    ...input,
+    id: "local-" + crypto.randomUUID(),
+    local: true,
+    timeAgo: "فقط در این تب",
+    initialVotes: {
+      GIRL: 0,
+      BOY: 0,
+      BOTH: 0,
+      NOT_ENOUGH_INFO: 0,
+      NO_OPINION: 0,
+    },
+    comments: [],
+  };
+  writeStories([story, ...readStories()]);
+}
+export function writeStories(stories) {
+  sessionStorage.setItem(key, JSON.stringify(stories));
+}

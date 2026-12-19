@@ -7,12 +7,13 @@
 !src/**
 !public/
 !public/**
-!next.config.mjs
-!next-env.d.ts
-!tsconfig.json
 !postcss.config.mjs
 !eslint.config.mjs
 !deploy/
 !deploy/**
 **/.env*
 **/*.dump
+
+!web.js
+!index.html
+!vite.config.js

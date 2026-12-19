@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "..";
+@source "../../index.html";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -708,3 +710,5 @@ select {
  .vote-feedback svg{animation:stamp-paw .36s steps(4)}
  @keyframes stamp-paw{from{transform:translateY(-8px) rotate(25deg) scale(1.4)}to{transform:none}}
 }
+
+.boot { display: grid; gap: .75rem; min-height: 75vh; place-content: center; justify-items: center; padding: 1.5rem; text-align:center; }

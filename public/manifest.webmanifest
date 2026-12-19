@@ -1,0 +1,21 @@
+{
+  "name": "میوقصر کیه",
+  "short_name": "میوقصر کیه",
+  "description": "داستانت رو ناشناس بنویس و نظر بقیه رو بخون.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "fa",
+  "background_color": "#FFF7EC",
+  "theme_color": "#BD364E",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

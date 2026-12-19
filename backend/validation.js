@@ -1,0 +1,94 @@
+import { isOutfit, outfits } from "../src/lib/rewards.js";
+import { z } from "zod";
+import { categories, limits, VERDICT_OPTIONS } from "../src/lib/stories.js";
+export class ApiError extends Error {
+  status;
+  code;
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+export function missing() {
+  throw new ApiError(404, "NOT_FOUND", "نوشته یا گزارش در دسترس نیست.");
+}
+export function invalid() {
+  throw new ApiError(422, "INVALID_INPUT", "اطلاعات واردشده معتبر نیست.");
+}
+const plain = (max) =>
+  z
+    .string()
+    .trim()
+    .refine((s) => s.length <= max && s.isWellFormed() && !s.includes("\0"));
+const required = (max) => plain(max).refine((s) => s.length > 0);
+const unique = (values) => new Set(values).size === values.length;
+const extras = z
+  .array(z.enum(["پاپیون", "عینک", "تاج", "کلاه", ...outfits]))
+  .max(4)
+  .refine((items) => items.filter(isOutfit).length <= 1)
+  .refine(unique)
+  .refine((a) => !(a.includes("تاج") && a.includes("کلاه")));
+export const profile = z.strictObject({
+  anonymous: z.boolean().optional(),
+  nickname: plain(limits.nickname)
+    .nullable()
+    .transform((name) => name || null),
+  coat: z.number().int().min(0).max(5),
+  extras,
+  avatar: z.boolean(),
+});
+export const story = z.strictObject({
+  anonymous: z.boolean().optional(),
+  title: required(limits.title),
+  body: required(limits.body),
+  category: z.enum(categories),
+  tags: z.array(required(32)).max(10).refine(unique),
+  nickname: plain(limits.nickname).optional(),
+});
+export const comment = z.strictObject({
+  anonymous: z.boolean().optional(),
+  text: required(limits.comment),
+  parentId: z.uuid().nullable(),
+});
+export const vote = z.strictObject({
+  choice: z.enum(VERDICT_OPTIONS.map((o) => o.key)),
+});
+export const reaction = z.strictObject({
+  reaction: z.enum(["like", "dislike"]).nullable(),
+});
+export const bookmark = z.strictObject({ saved: z.boolean() });
+export const report = z.strictObject({
+  targetType: z.enum(["story", "comment"]),
+  targetId: z.uuid(),
+  reason: z.enum(["privacy", "harassment", "spam", "other"]),
+});
+export const resolution = z.strictObject({
+  decision: z.enum(["hide", "dismiss"]),
+});
+export const path = z.strictObject({ id: z.uuid() });
+const pagination = {
+  limit: z
+    .string()
+    .regex(/^[1-9]\d?$/)
+    .transform(Number)
+    .pipe(z.number().max(50))
+    .default(20),
+  cursor: z.string().min(1).max(512).optional(),
+};
+export const page = z.strictObject(pagination);
+export const feed = page.extend({
+  scope: z.enum(["mine", "liked", "voted"]).optional(),
+  sort: z.enum(["latest", "trending"]).default("latest"),
+  category: z.enum(categories).optional(),
+  saved: z.enum(["true", "false"]).optional(),
+});
+export const discussion = page.extend({
+  sort: z.enum(["latest", "oldest", "popular", "discussed"]).default("latest"),
+});
+export const reviewPage = page.extend({ q: plain(100).default("") });
+export const restriction = z.discriminatedUnion("blocked", [
+  z.strictObject({ blocked: z.literal(true), reason: required(160) }),
+  z.strictObject({ blocked: z.literal(false) }),
+]);
+export const visibility = z.strictObject({ hidden: z.boolean() });

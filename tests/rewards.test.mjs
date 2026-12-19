@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { advance, progress, dayKey } from "../src/lib/rewards.ts";
+import { advance, progress, dayKey } from "../src/lib/rewards.js";
 test("only distinct daily actions count and completion is awarded once", () => {
   const a = advance(progress(null, "1"), "vote");
   assert.equal(advance(a, "vote"), a);
@@ -18,7 +18,7 @@ test("local midnight resets tasks and keeps past achievements", () => {
   assert.deepEqual(next.earned, ["vote", "save"]);
   assert.equal(advance(advance(next, "vote"), "save").days, 2);
 });
-import { rank, threshold } from "../src/lib/rewards.ts";
+import { rank, threshold } from "../src/lib/rewards.js";
 test("XP carries over, ignores repeated actions and unlocks each outfit at its threshold", () => {
   let state = progress(null, "1");
   assert.equal(rank(state).level, 1);

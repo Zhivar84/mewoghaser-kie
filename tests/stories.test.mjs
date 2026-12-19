@@ -4,8 +4,8 @@ import {
   previewPoll,
   storyInput,
   VERDICT_OPTIONS,
-} from "../src/lib/stories.ts";
-import { submitStory } from "../src/app/submit/submitStory.ts";
+} from "../src/lib/stories.js";
+import { submitStory } from "../src/app/submit/submitStory.js";
 
 const empty = Object.freeze(
   Object.fromEntries(VERDICT_OPTIONS.map(({ key }) => [key, 0])),

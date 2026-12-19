@@ -36,7 +36,7 @@ services:
     networks: [data]
   api:
     <<: *app
-    command: ["node","backend/server.mts"]
+    command: ["node","backend/server.js"]
     environment:
       NODE_ENV: production
       DATABASE_URL: postgres://mewo_app:${APP_DB_PASSWORD:?}@db:5432/mewo
@@ -60,7 +60,8 @@ services:
     <<: *app
     environment:
       EDGE_API: "1"
-    command: ["node","node_modules/next/dist/bin/next","start","-H","0.0.0.0"]
+      WEB_HOST: 0.0.0.0
+    command: ["node","web.js"]
     networks: [frontend]
     healthcheck:
       test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1))"]

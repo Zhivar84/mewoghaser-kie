@@ -10,14 +10,12 @@ venv/
 # Build outputs
 dist/
 build/
-.next/
 out/
-*.tsbuildinfo
 
 # Environment & secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # Logs & OS files
 *.log
@@ -26,6 +24,5 @@ Thumbs.db
 .vscode/
 .idea/
 
-.env.production-server
 *.dump
 *.dump.part

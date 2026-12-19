@@ -1,0 +1,313 @@
+import { html } from "htm/react";
+import { Fragment } from "react";
+import { badges } from "@/lib/discovery.js";
+import { LiveDiscussion, ReportForm } from "./LiveDiscussion.js";
+import { likeKeyFor } from "./activity.js";
+import { reward } from "@/components/rewardEvents.js";
+import { StoryPoster } from "./StoryPoster.js";
+import { VoteCat } from "./CatReaction.js";
+import { useState, useEffect } from "react";
+import {
+  Flame,
+  ReportCat,
+  HideCat,
+  ReplyCat,
+  Crown,
+  Bookmark,
+  ArrowLeft,
+  ArrowRight,
+  PawPrint,
+} from "@/components/CatIcons.js";
+import { previewPoll } from "@/lib/stories.js";
+import Link from "@/components/AppLink.js";
+import { PixelCat } from "./PixelCat.js";
+import { Discussion } from "./Discussion.js";
+const fa = (n) => n.toLocaleString("fa-IR");
+export function StoryCardPreview({
+  live,
+  owner,
+  story,
+  selected,
+  hidden,
+  onVote,
+  onHide,
+  saved,
+  toggle,
+  previous,
+  next,
+  detail,
+}) {
+  const { id, title, body, tag, timeAgo, initialVotes, comments } = story;
+  const likeKey = likeKeyFor(id);
+  const [localRating, setRating] = useState(0);
+  useEffect(() => {
+    if (live) return;
+    function syncLike() {
+      try {
+        const saved = localStorage.getItem(likeKey);
+        setRating(saved === "1" ? 1 : saved === "-1" ? -1 : 0);
+      } catch {
+        setNotice("ذخیره‌سازی در مرورگر در دسترس نیست.");
+      }
+    }
+    function onStorage(event) {
+      if (event.key === likeKey || event.key === null) syncLike();
+    }
+    syncLike();
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", syncLike);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", syncLike);
+    };
+  }, [likeKey, live]);
+  const rating = live?.rating ?? localRating;
+  function rateStory(value) {
+    const updated = rating === value ? 0 : value;
+    if (live) return live.rate(updated);
+    setRating(updated);
+    try {
+      if (updated) localStorage.setItem(likeKey, String(updated));
+      else localStorage.removeItem(likeKey);
+      if (updated) reward(owner, updated === 1 ? "like" : "dislike");
+    } catch {
+      setNotice("واکنشت فقط در این صفحه می‌مونه.");
+    }
+  }
+  const [pulse, setPulse] = useState(0);
+  const [notice, setNotice] = useState("");
+  const [report, setReport] = useState(false);
+  const { total, results } = previewPoll(initialVotes, selected);
+  const labels = badges(
+    Object.entries(initialVotes).map(([k, n]) => n + Number(k === selected)),
+    (story.initialLikes ?? 0) + Number(rating === 1),
+    (story.initialDislikes ?? 0) + Number(rating === -1),
+  );
+  const url = "/stories/" + id;
+  function hide(value) {
+    onHide(value);
+    setReport(false);
+  }
+  const Heading = detail ? "h1" : "h2";
+  if (hidden)
+    return html`<div
+        id=${id}
+        tabIndex=${-1}
+        className="flex items-center justify-between text-sm py-4"
+      >
+        داستان پنهان شد.
+        <button className="cat-secondary" onClick=${() => hide(false)}>
+          <${ReplyCat} size=${28} />
+          برگردوندن
+        </button>
+      </div>`;
+  return html`<article
+      className="story [&>p]:whitespace-pre-wrap [&>p]:[overflow-wrap:anywhere] rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)]"
+      tabIndex=${-1}
+      id=${id}
+    >
+      <div className="cat-meta">
+        <${PixelCat} seed=${id} happy=${!!selected} />
+        <div className="grow">
+          <b className="[overflow-wrap:anywhere]">
+            <bdi>${story.nickname?.trim() || "گربهٔ ناشناس"}</bdi>
+          </b>
+          <div className="mt-1 text-xs text-[var(--text-muted)]">
+            ${timeAgo} · ${tag}
+          </div>
+        </div>
+        ${
+          !story.local &&
+          html`<${Fragment}>
+            <button
+              onClick=${toggle}
+              aria-pressed=${saved}
+              aria-label="ذخیره داستان"
+            >
+              <${Bookmark} size=${26} />
+            </button>
+            <${StoryPoster}
+              data=${{
+                id,
+                title,
+                body,
+                tag,
+                results: selected ? results : [],
+              }}
+            />
+          <//>`
+        }
+      </div>
+      <p role="status" className="text-sm">
+        ${notice}
+      </p>
+      ${
+        (labels.popular || labels.controversial) &&
+        html`<div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+          ${
+            labels.popular &&
+            html`<span
+              title="حداقل ۸۰ رأی یا ۱۰ لایک و لایک بیشتر از دیس‌لایک"
+              className="inline-flex items-center gap-1 bg-amber-100 text-amber-950 rounded-xl px-2 py-1"
+            >
+              <${Crown} size=${22} />
+              محبوب
+            </span>`
+          }
+          ${
+            labels.controversial &&
+            html`<span
+              title="حداقل ۲۰ رأی با اختلاف نزدیک بین دو گزینهٔ اول"
+              className="inline-flex items-center gap-1 bg-rose-100 text-rose-950 rounded-xl px-2 py-1"
+            >
+              <${Flame} size=${22} />
+              جنجالی
+            </span>`
+          }
+        </div>`
+      }
+      <${Heading} className="mt-4 mb-2 [overflow-wrap:anywhere] font-bold leading-8 sm:text-lg">
+        ${
+          detail || story.local
+            ? title
+            : html`<${Link} className="hover:underline" href=${url}>
+            ${title}
+          <//>`
+        }
+      <//>
+      <p className="text-[15px] leading-8">${body}</p>
+      <div className="poll-title">
+        <${PawPrint} size=${21} />
+        <strong>${selected ? "بقیه چی گفتن؟" : "به نظرت میوقصر کیه؟"}</strong>
+        ${pulse > 0 && html`<span key=${pulse} className="pixel-heart pop" />`}
+        <small aria-live="polite">${fa(total)} رأی</small>
+      </div>
+      <div className=${"choices" + (selected ? " results" : "")}>
+        ${results.map(({ key: choice, label, percent, leading }) => {
+          return html`<button
+              key=${choice}
+              aria-pressed=${selected === choice}
+              onClick=${() => {
+                if (selected === choice) return;
+                setPulse((p) => p + 1);
+                onVote(choice);
+              }}
+            >
+              ${
+                selected &&
+                html`<span className="meter" style=${{ width: percent + "%" }} />`
+              }
+              <${VoteCat} mood=${choice} />
+              ${label}
+              ${selected && leading && html`<${Crown} size=${24} label="بیشترین رأی" />`}
+              ${selected && html`<b>${fa(percent)}٪</b>`}
+            </button>`;
+        })}
+      </div>
+      <div role="status">
+        ${
+          selected &&
+          html`<div className="vote-feedback" key=${selected}>
+            <${PawPrint} size=${21} />
+            ${
+              total === 1
+                ? "اولین رأی این داستان رو تو دادی!"
+                : initialVotes[selected]
+                  ? fa(initialVotes[selected]) + " نفر دیگه هم مثل تو رأی دادن."
+                  : "اولین نفری هستی که این گزینه رو انتخاب کرده!"
+            }
+          </div>`
+        }
+      </div>
+      <footer className="actions">
+        ${[1, -1].map((value) => {
+          const positive = value === 1;
+          const initial = positive ? story.initialLikes : story.initialDislikes;
+          return html`<button
+              key=${value}
+              type="button"
+              className=${positive ? "story-like" : "story-dislike"}
+              aria-pressed=${rating === value}
+              onClick=${() => rateStory(value)}
+            >
+              <${VoteCat} mood=${positive ? "agree" : "disagree"} />
+              <span className="action-label">
+                ${positive ? "لایک" : "دیس‌لایک"}${" "}
+                <span className="action-count" aria-live="polite">
+                  ${fa((initial ?? 0) + Number(rating === value))}
+                </span>
+              </span>
+            </button>`;
+        })}
+        ${
+          live
+            ? html`<${LiveDiscussion} id=${id} count=${live.count} added=${live.added} />`
+            : html`<${Discussion} id=${id} comments=${comments} />`
+        }
+        <button
+          className="report"
+          aria-expanded=${report}
+          aria-controls=${"report-" + id}
+          onClick=${() => setReport(!report)}
+        >
+          <${ReportCat} size=${36} /> گزارش
+        </button>
+        ${
+          previous &&
+          next &&
+          html`<nav className="story-nav" aria-label="جابه‌جایی بین داستان‌ها">
+            ${[
+              {
+                direction: "next",
+                targetId: next,
+                label: "داستان بعدی",
+                Icon: ArrowRight,
+              },
+              {
+                direction: "previous",
+                targetId: previous,
+                label: "داستان قبلی",
+                Icon: ArrowLeft,
+              },
+            ].map(({ direction, targetId, label, Icon }) => {
+              const content = html`<${Fragment}>
+                  <${Icon} size=${36} />
+                  ${label}
+                <//>`;
+              return detail
+                ? html`<${Link}
+                  key=${direction}
+                  className=${direction}
+                  href=${"/stories/" + targetId}
+                >
+                  ${content}
+                <//>`
+                : html`<button
+                  key=${direction}
+                  type="button"
+                  className=${direction}
+                  onClick=${() => {
+                    const target = document.getElementById(targetId);
+                    target?.focus({ preventScroll: true });
+                    target?.scrollIntoView({ block: "start" });
+                  }}
+                >
+                  ${content}
+                </button>`;
+            })}
+          </nav>`
+        }
+        <div id=${"report-" + id} hidden=${!report} className="report-panel">
+          ${
+            live
+              ? html`<${ReportForm} id=${id} />`
+              : "ارسال گزارش هنوز فعال نیست. می‌تونی داستان رو فقط توی این تب پنهان کنی."
+          }
+          <button className="cat-secondary" onClick=${() => hide(true)}>
+            <${HideCat} size=${30} />
+            پنهان کردن
+          </button>
+        </div>
+      </footer>
+    </article>`;
+}

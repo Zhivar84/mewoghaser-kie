@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { searchable, remainingStories } from "../src/lib/discovery.ts";
+import { searchable, remainingStories } from "../src/lib/discovery.js";
 
 test("search tolerates Persian and Arabic spelling, digits and half spaces", () => {
   assert.equal(searchable("مي‌كُنم ۲٣"), searchable("می کنم 23"));
@@ -12,7 +12,7 @@ test("shuffle skips votes and avoids consecutive repeats when possible", () => {
   assert.deepEqual(remainingStories(["a"], voted), []);
 });
 
-import { badges } from "../src/lib/discovery.ts";
+import { badges } from "../src/lib/discovery.js";
 test("story labels need participation and a close split", () => {
   assert.equal(badges([4, 4, 0], 0, 0).controversial, false);
   assert.equal(badges([11, 9, 0], 0, 0).controversial, true);
